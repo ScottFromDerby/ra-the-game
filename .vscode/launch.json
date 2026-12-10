@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            //  F5: debug build, start w4 run, open the game in Chrome with the VS Code debugger attached.
+            //  Breakpoints in src/*.c work once the "WebAssembly DWARF Debugging" extension is installed
+            //  (VS Code offers it the first time you step into wasm code).
+            "name": "Debug game (Chrome)",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://localhost:4444",
+            "webRoot": "${workspaceFolder}",
+            "preLaunchTask": "Run debug build"
+        },
+        {
+            //  Same, but in Microsoft Edge if you don't have Chrome installed.
+            "name": "Debug game (Edge)",
+            "type": "msedge",
+            "request": "launch",
+            "url": "http://localhost:4444",
+            "webRoot": "${workspaceFolder}",
+            "preLaunchTask": "Run debug build"
+        }
+    ]
+}

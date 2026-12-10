@@ -22,6 +22,38 @@
                 "reveal": "silent"
             },
             "problemMatcher": "$msCompile"
+        },
+        {
+            //  Serves build/cart.wasm on http://localhost:4444 and reloads the page whenever the cart is rebuilt.
+            //  Stays running in the background; used by the "Debug game" launch config.
+            "label": "w4 run (debug)",
+            "type": "shell",
+            "command": "w4 run --no-open --no-qr build/cart.wasm",
+            "isBackground": true,
+            "presentation": {
+                "reveal": "silent"
+            },
+            "problemMatcher": {
+                "owner": "w4",
+                "pattern": {
+                    "regexp": "^__w4_no_problems__$"
+                },
+                "background": {
+                    "activeBegin": true,
+                    "beginsPattern": "^__w4_no_problems__$",
+                    "endsPattern": "Open http://localhost:\\d+"
+                }
+            }
+        },
+        {
+            //  F5 pre-launch: debug build (with DWARF info), then make sure the w4 server is running.
+            "label": "Run debug build",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "build w4",
+                "w4 run (debug)"
+            ],
+            "problemMatcher": []
         }
     ]
 }
