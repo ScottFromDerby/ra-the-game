@@ -14,6 +14,7 @@
 #include "player.h"
 #include "progress.h"
 #include "rendering.h"
+#include "sfx.h"
 #include "tools.h"
 #include "vfx.h"
 
@@ -1336,6 +1337,8 @@ void update()
     }
 
     music_tick(g_Progress.musicBoxState == 1, g_Progress.musicBoxState == 1);
+
+    tick_sfx();
 
     update_room();
 

@@ -4,6 +4,7 @@
 #include "tools.h"
 #include "main.h"
 #include "gfx_hud.h"
+#include "sfx.h"
 
 struct Collectable g_collectables[MAX_COLLECTABLES];
 
@@ -55,9 +56,11 @@ void tick_collectables()
                 {
                     case COLL_Heart:
                         g_playerNumHalfHearts = clamp(g_playerNumHalfHearts + 1, 0, g_playerMaxNumHalfHearts);
+                        sfx_heart();
                     break;
                     case COLL_Coin:
                         g_playerNumCoins++;
+                        sfx_coin();
                     break;
                 }
                 g_collectables[i].ticksLeft = 0;
