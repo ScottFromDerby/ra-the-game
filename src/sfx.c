@@ -77,6 +77,18 @@ void sfx_heart()
     queue_note(GAP * 3, C6, adsr(1, 0, 4, 14), VOLUME, FLAGS);
 }
 
+void sfx_damage()
+{
+    //  Harsh, thin "bzzt-bzzt": two quick downward pitch slides, the second lower than the first.
+    //  The opposite of the pickup sounds, which rise and use fuller duty cycles.
+    const u32 VOLUME = 50;
+    const u32 FLAGS = SFX_CHANNEL | TONE_MODE1; //  12.5% duty cycle: buzzy and nasal
+
+    //  tone() slides from the low 16 bits' frequency to the high 16 bits' frequency
+    queue_note(0, 700 | (250 << 16), adsr(0, 0, 5, 2), VOLUME, FLAGS);
+    queue_note(7, 500 | (120 << 16), adsr(0, 0, 6, 8), VOLUME, FLAGS);
+}
+
 void tick_sfx()
 {
     for (int i = 0; i < MAX_PENDING_NOTES; ++i)

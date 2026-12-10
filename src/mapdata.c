@@ -781,6 +781,71 @@ Gras,Gras,Gras,Gras,Gras,Gras,Gras,Gras,Gras,Fenc,
 Fenc,Fenc,Fenc,Fenc,Fenc,Fenc,Fenc,Fenc,Fenc,Fenc,
 };
 
+//  Interiors
+
+struct ScreenMeta SCR_INT_StartHouse = {
+IWll,IWll,IWll,IWll,IWll,IWll,IWll,IWll,IWll,IWll,
+IWll,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IWll,
+IWll,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IWll,
+IWll,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IWll,
+IWll,IFlr,IFlr,IFlr,IMat,IMat,IFlr,IFlr,IFlr,IWll,
+IWll,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IWll,
+IWll,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IWll,
+IWll,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IFlr,IWll,
+IWll,IWll,IWll,IExt,IWll,IWll,IExt,IWll,IWll,IWll,
+};
+
+static struct ScreenMeta *const s_interiorScreens[NUM_INTERIORS] = {
+    0,                   //  INTERIOR_None
+    &SCR_INT_StartHouse, //  INTERIOR_StartHouse
+};
+
+static const struct Door s_doors[] = {
+    //  worldX, worldY, tileX, tileY, interior,            exitTileX, exitTileY
+    {2, 2, 3, 3, INTERIOR_StartHouse, 3, 8}, //  Start house, main door
+    {2, 2, 5, 3, INTERIOR_StartHouse, 6, 8}, //  Start house, side door
+};
+
+enum
+{
+    NUM_DOORS = sizeof(s_doors) / sizeof(s_doors[0]),
+};
+
+const struct Door *find_door_at(uint8_t worldX, uint8_t worldY, uint8_t tileX, uint8_t tileY)
+{
+    for (int i = 0; i < NUM_DOORS; ++i)
+    {
+        const struct Door *pDoor = &s_doors[i];
+        if (pDoor->worldX == worldX && pDoor->worldY == worldY && pDoor->tileX == tileX && pDoor->tileY == tileY)
+        {
+            return pDoor;
+        }
+    }
+    return 0;
+}
+
+const struct Door *find_door_for_exit(uint8_t interior, uint8_t exitTileX, uint8_t exitTileY)
+{
+    for (int i = 0; i < NUM_DOORS; ++i)
+    {
+        const struct Door *pDoor = &s_doors[i];
+        if (pDoor->interior == interior && pDoor->exitTileX == exitTileX && pDoor->exitTileY == exitTileY)
+        {
+            return pDoor;
+        }
+    }
+    return 0;
+}
+
+struct ScreenMeta *get_interior_screen(uint8_t interior)
+{
+    if (interior >= NUM_INTERIORS)
+    {
+        return 0;
+    }
+    return s_interiorScreens[interior];
+}
+
 struct WorldMap MainWorldMap = {
     &SCR_00000,&SCR_00001,&SCR_00002,&SCR_00003,&SCR_00004,&SCR_00005,&SCR_00006,&SCR_00007,
     &SCR_00010,&SCR_00011,&SCR_00012,&SCR_00013,&SCR_00014,&SCR_00015,&SCR_00016,&SCR_00017,
@@ -791,149 +856,174 @@ struct WorldMap MainWorldMap = {
     &SCR_00060,&SCR_00061,&SCR_00062,&SCR_00063,&SCR_00064,&SCR_00065,&SCR_00066,&SCR_00067,
     &SCR_00070,&SCR_00071,&SCR_00072,&SCR_00073,&SCR_00074,&SCR_00075,&SCR_00076,&SCR_00077, };
 
-
 //  Return flags
-uint32_t get_meta_tile_info(MetaTile metaTile, uint8_t* TL, uint8_t* TR, uint8_t* BL, uint8_t* BR)
+uint32_t get_meta_tile_info(MetaTile metaTile, uint8_t *TL, uint8_t *TR, uint8_t *BL, uint8_t *BR)
 {
-    switch(metaTile)
-    {  
-        case Empt:
-        case IWal:
+    switch (metaTile)
+    {
+    case Empt:
+    case IWal:
         *TL = 0x00;
         *TR = 0x00;
         *BL = 0x00;
         *BR = 0x00;
         return 0;
 
-        case Gras:
+    case Gras:
         *TL = 0x3a;
         *TR = 0x00;
         *BL = 0x00;
         *BR = 0x3a;
         return 0;
 
-        case Gra2:
+    case Gra2:
         *TL = 0x00;
         *TR = 0x3a;
         *BL = 0x3a;
         *BR = 0x00;
         return 0;
-        
-        case TGrs:
+
+    case TGrs:
         *TL = *TR = *BL = *BR = 0x55;
         return 0;
 
-        case Path:
+    case Path:
         *TL = *TR = *BL = *BR = 0x54;
         return 0;
 
-        case HsWn:
+    case HsWn:
         *TL = 0x0c;
         *TR = 0x0d;
         *BL = 0x1c;
         *BR = 0x1d;
         return 0;
 
-        case HsDr:
+    case HsDr:
         *TL = 0x0e;
         *TR = 0x0f;
         *BL = 0x1e;
         *BR = 0x1f;
         return 0;
 
-        case RfTL:
+    case RfTL:
         *TL = 0x66;
         *TR = 0x67;
         *BL = 0x69;
         *BR = 0x01;
         return 0;
 
-        case RfTC:
+    case RfTC:
         *TL = 0x67;
         *TR = 0x67;
         *BL = 0x01;
         *BR = 0x01;
         return 0;
 
-        case RfTR:
+    case RfTR:
         *TL = 0x67;
         *TR = 0x68;
         *BL = 0x01;
         *BR = 0x79;
         return 0;
 
-        case RfBL:
+    case RfBL:
         *TL = 0x69;
         *TR = 0x01;
         *BL = 0x76;
         *BR = 0x77;
         return 0;
 
-        case RfBC:
+    case RfBC:
         *TL = 0x01;
         *TR = 0x01;
         *BL = 0x77;
         *BR = 0x77;
         return 0;
 
-        case RfBR:
+    case RfBR:
         *TL = 0x01;
         *TR = 0x79;
         *BL = 0x77;
         *BR = 0x78;
         return 0;
 
-
-        case Tre1:
+    case Tre1:
         *TL = 0x4c;
         *TR = 0x4d;
         *BL = 0x5c;
         *BR = 0x5d;
         return 0;
 
-        case Tre2:
+    case Tre2:
         *TL = 0x4e;
         *TR = 0x4f;
         *BL = 0x5e;
         *BR = 0x5f;
         return 0;
 
-        case Tre3:
+    case Tre3:
         *TL = 0x04;
         *TR = 0x05;
         *BL = 0x14;
         *BR = 0x15;
         return 0;
 
-        case Tre4:
+    case Tre4:
         *TL = 0x06;
         *TR = 0x07;
         *BL = 0x16;
         *BR = 0x17;
         return 0;
 
-        case Kenl:
+    case Kenl:
         *TL = 0x3e;
         *TR = 0x3e;
         *BL = 0x3f;
         *BR = 0x3f;
         return 0;
 
-        case Fenc:
+    case Fenc:
         *TL = 0x6c;
         *TR = 0x6c;
         *BL = 0x7c;
         *BR = 0x7c;
         return 0;
 
-        case Barl:
+    case Barl:
         *TL = 0x88;
         *TR = 0x89;
         *BL = 0x98;
         *BR = 0x99;
         return 0;
 
-        default:
+    //  Interiors. NB. tile indices for METATILE_FLAG_INTERIOR_SHEET tiles are
+    //   into SPRITE_Interiors, which is 8 halftiles wide (so 0x08 = next row).
+    case IFlr:
+        *TL = 0x10;
+        *TR = 0x11;
+        *BL = 0x18;
+        *BR = 0x19;
+        return METATILE_FLAG_INTERIOR_SHEET;
+
+    case IMat:
+        *TL = 0x92;
+        *TR = 0x93;
+        *BL = 0x9a;
+        *BR = 0x9b;
+        return METATILE_FLAG_INTERIOR_SHEET;
+
+    case IWll: //  Interior Wall
+        *TL = 0xb0;
+        *TR = 0xb1;
+        *BL = 0xb8;
+        *BR = 0xb9;
+        return METATILE_FLAG_INTERIOR_SHEET;
+
+    case IExt: //  Solid black doorway (SPRITE_Overworld)
+        *TL = *TR = *BL = *BR = 0x03;
+        return 0;
+
+    default:
         *TL = 0x00;
         *TR = 0x01;
         *BL = 0x02;
@@ -944,28 +1034,31 @@ uint32_t get_meta_tile_info(MetaTile metaTile, uint8_t* TL, uint8_t* TR, uint8_t
 
 bool can_move_onto_tile(MetaTile metaTile)
 {
-    switch(metaTile)
+    switch (metaTile)
     {
-        case Empt:
-        case Gras:
-        case Gra2:
-        case TGrs:
-        case Path:
-        case HsDr:
+    case Empt:
+    case Gras:
+    case Gra2:
+    case TGrs:
+    case Path:
+    case HsDr:
+    case IFlr:
+    case IMat:
+    case IExt:
         return true;
 
-        default:
+    default:
         return false;
     }
 }
 
-struct ScreenMeta* get_screen(uint8_t x, uint8_t y)
+struct ScreenMeta *get_screen(uint8_t x, uint8_t y)
 {
-    //tracef("get_screen %d %d", x, y);
-    return MainWorldMap.World[x+y*WORLD_MAX_X];
+    // tracef("get_screen %d %d", x, y);
+    return MainWorldMap.World[x + y * WORLD_MAX_X];
 }
 
-void copy_screen(struct ScreenMeta* pSrc, struct ScreenMeta* pDest)
+void copy_screen(struct ScreenMeta *pSrc, struct ScreenMeta *pDest)
 {
     memcpy(pDest, pSrc, sizeof(struct ScreenMeta));
 }

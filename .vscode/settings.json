@@ -18,5 +18,8 @@
         "main.h": "c",
         "player.h": "c",
         "collectable.h": "c"
+    },
+    "[c]": {
+        "editor.formatOnSave": false
     }
 }

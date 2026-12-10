@@ -1,6 +1,7 @@
 #include "rendering.h"
 #include "gfx_animtiles.h"
 #include "gfx_overworld.h"
+#include "gfx_interiors.h"
 #include "main.h"
 
 void get_tile_from_point(int x, int y, u8 *xTile, u8 *yTile)
@@ -78,6 +79,12 @@ void draw_animtile(int x, int y, u32 tile, u32 flags, int xOffs, int yOffs)
 
 void draw_halftile(int x, int y, u32 tile, u32 flags, int xOffs, int yOffs)
 {
+    if ((flags & METATILE_FLAG_INTERIOR_SHEET) != 0)
+    {
+        flags &= ~(u32)METATILE_FLAG_INTERIOR_SHEET;
+        blitSub(SPRITE_Interiors, HALFTILE * x + xOffs, HALFTILE * y + yOffs, HALFTILE, HALFTILE, (tile % 0x08) * HALFTILE, (tile / 0x08) * HALFTILE, SPRITE_InteriorsWidth, SPRITE_InteriorsFlags | flags);
+        return;
+    }
     blitSub(SPRITE_Overworld, HALFTILE * x + xOffs, HALFTILE * y + yOffs, HALFTILE, HALFTILE, (tile % 0x10) * HALFTILE, (tile / 0x10) * HALFTILE, SPRITE_OverworldWidth, SPRITE_OverworldFlags | flags);
 }
 

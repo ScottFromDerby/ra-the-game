@@ -1,6 +1,7 @@
 #include "progress.h"
 #include "main.h"
 #include "player.h"
+#include "doors.h"
 
 struct PlayerProgress g_Progress;
 
@@ -54,6 +55,8 @@ void save_game()
     savefile.saveIsActive = 1;
     savefile.playerX = g_rcPlayer.x;
     savefile.playerY = g_rcPlayer.y;
+    //  Indoors: save as standing outside the door instead (interiors aren't saved)
+    get_door_return_position(&savefile.playerX, &savefile.playerY);
     savefile.worldX = g_currentWorldX;
     savefile.worldY = g_currentWorldY;
     savefile.progress = g_Progress;

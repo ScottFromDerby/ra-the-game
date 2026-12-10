@@ -135,8 +135,7 @@ void tick_octorok(struct Enemy* pOcto)
 
         if (rc_intersect2(&pOcto->rc, &rcPlayerColl))
         {
-            //  TBD: turn this in to actual damage state on player etc
-            g_damageFramesLeft = 32;
+            damage_player(&pOcto->rc);
         }
     }
     

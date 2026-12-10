@@ -6,6 +6,7 @@
 
 void sfx_coin();
 void sfx_heart();
+void sfx_damage();
 
 //  Call once per frame: plays any notes queued for later frames.
 void tick_sfx();

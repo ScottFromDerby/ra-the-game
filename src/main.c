@@ -5,6 +5,7 @@
 #include "collectable.h"
 #include "dialog.h"
 #include "dialog_data.h"
+#include "doors.h"
 #include "enemy.h"
 #include "gfx.h"
 #include "input.h"
@@ -36,7 +37,7 @@ enum Direction g_currentFacing = Down;
 enum GameState g_gameState = INGAME;
 
 //  Logical screen position and renderable w/h
-struct Rect g_rcPlayer = { 0, 0, TILESIZE, TILESIZE };
+struct Rect g_rcPlayer = {0, 0, TILESIZE, TILESIZE};
 
 struct Point get_player_center()
 {
@@ -56,8 +57,9 @@ struct Rect get_player_floor_rect()
 
 bool g_debugPlayerSpriteAlt = false;
 
-u8 g_damagePushX = 0;   //  TBD: implement!
-u8 g_damagePushY = 0;
+int g_damagePushX = 0;
+int g_damagePushY = 0;
+u8 g_damagePushFramesLeft = 0;
 u8 g_damageFramesLeft = 0;
 
 enum ActiveItemType
@@ -121,9 +123,9 @@ void tick_pause()
     if (g_pauseStateFramesLeft > 0 && ((g_pauseState == Entering) || (g_pauseState == Leaving)))
     {
         g_pauseStateFramesLeft -= 8;
-        if( g_pauseStateFramesLeft == 0 )
+        if (g_pauseStateFramesLeft == 0)
         {
-            if( g_pauseState == Entering )
+            if (g_pauseState == Entering)
             {
                 g_pauseState = Visible;
             }
@@ -174,7 +176,7 @@ void tick_pause()
             if (g_pauseCursorIndexX == 0)
             {
                 //  Change selected active weapon
-                if( g_selectedPassiveItem != (enum PassiveItemType)g_pauseCursorIndexY )
+                if (g_selectedPassiveItem != (enum PassiveItemType)g_pauseCursorIndexY)
                 {
                     g_selectedPassiveItem = (enum PassiveItemType)g_pauseCursorIndexY;
                 }
@@ -186,8 +188,8 @@ void tick_pause()
             else if (g_pauseCursorIndexX == 1)
             {
                 //  Change selected passive weapon
-                
-                if( g_selectedActiveItem != (enum ActiveItemType)g_pauseCursorIndexY )
+
+                if (g_selectedActiveItem != (enum ActiveItemType)g_pauseCursorIndexY)
                 {
                     g_selectedActiveItem = (enum ActiveItemType)g_pauseCursorIndexY;
                 }
@@ -382,13 +384,13 @@ void draw_pause()
 
 bool is_tile_blocked_by_npc(u8 x, u8 y)
 {
-    for( int i = 0; i < NUM_INTERACTABLES; ++i )
+    for (int i = 0; i < NUM_INTERACTABLES; ++i)
     {
-        if( ((g_Interactables[i].interactableFlags & INTERACTABLE_BLOCK_PLAYER) != 0) &&
-            (g_Interactables[i].xPos == x) && 
+        if (((g_Interactables[i].interactableFlags & INTERACTABLE_BLOCK_PLAYER) != 0) &&
+            (g_Interactables[i].xPos == x) &&
             (g_Interactables[i].yPos == y))
         {
-            //trace("Blocked by NPC");
+            // trace("Blocked by NPC");
             return true;
         }
     }
@@ -400,7 +402,7 @@ void on_start_screen()
     g_Progress.visited[g_currentWorldX + (g_currentWorldY * WORLD_MAX_X)] = true;
 
     // clear_foliage();
-    
+
     // for (int i = 0; i < NUM_TILES_HEIGHT; ++i)
     // {
     //     for (int j = 0; j < NUM_TILES_WIDTH; ++j)
@@ -412,23 +414,23 @@ void on_start_screen()
     //     }
     // }
 
-    switch (g_currentWorldX | (g_currentWorldY << 4))   //  NB. this = 0x[X][Y] for world pos
+    switch (g_currentWorldX | (g_currentWorldY << 4)) //  NB. this = 0x[X][Y] for world pos
     {
-        case 0x12:
+    case 0x12:
         add_interactable(IT_RA_NPC01, 2, 1, INTERACTABLE_ACTIVE | INTERACTABLE_BLOCK_PLAYER);
         add_interactable(IT_RA_NPC02, 1, 5, INTERACTABLE_ACTIVE | INTERACTABLE_BLOCK_PLAYER);
         add_interactable(IT_RA_NPC03, 8, 2, INTERACTABLE_ACTIVE | INTERACTABLE_BLOCK_PLAYER);
         add_interactable(IT_RA_NPC04, 7, 6, INTERACTABLE_ACTIVE | INTERACTABLE_BLOCK_PLAYER);
         break;
-        case 0x20:
-        //trace("left2");
+    case 0x20:
+        // trace("left2");
         break;
-        case 0x21:
-        //trace("left");
+    case 0x21:
+        // trace("left");
         add_interactable(IT_AnotherNPC, 4, 4, INTERACTABLE_ACTIVE | INTERACTABLE_BLOCK_PLAYER);
         break;
-        case 0x22:
-        //trace("start");
+    case 0x22:
+        // trace("start");
         add_anim_tile(ATT_Flower, 16, 12, 0);
         add_anim_tile(ATT_Flower, 17, 13, 2);
         add_anim_tile(ATT_Flower, 4, 10, 0);
@@ -438,9 +440,9 @@ void on_start_screen()
         add_interactable(IT_StartTestNPC, 7, 3, INTERACTABLE_ACTIVE | INTERACTABLE_BLOCK_PLAYER);
 
         add_interactable(IT_MusicBox, 4, 4, INTERACTABLE_ACTIVE | INTERACTABLE_BLOCK_PLAYER);
-        //add_anim_tile(ATT_MusicBox, 8, 2, 0);
+        // add_anim_tile(ATT_MusicBox, 8, 2, 0);
         break;
-        case 0x31:
+    case 0x31:
         add_enemy(ET_Octorok, 40, 40);
         break;
     }
@@ -465,7 +467,7 @@ void clear_screen()
 
 void set_screen(u8 x, u8 y, bool bForce)
 {
-    //tracef("doing set_screen %d %d %d %d", x, y, g_currentWorldX, g_currentWorldY);
+    // tracef("doing set_screen %d %d %d %d", x, y, g_currentWorldX, g_currentWorldY);
 
     clear_screen();
 
@@ -482,7 +484,7 @@ void set_screen(u8 x, u8 y, bool bForce)
 
         g_transitionFromScreen = g_currentScreen;
         copy_screen(get_screen(x, y), &g_currentScreen);
-        //g_currentScreen = get_screen(x, y);
+        // g_currentScreen = get_screen(x, y);
         if (x > g_currentWorldX)
         {
             g_transitionFramesLeft = SCREEN_WIDTH;
@@ -514,8 +516,8 @@ void set_screen(u8 x, u8 y, bool bForce)
 
 void update_room()
 {
-    //if (g_currentScreen == 0)
-    if(g_currentWorldX >= WORLD_MAX_X || g_currentWorldY >= WORLD_MAX_Y )
+    // if (g_currentScreen == 0)
+    if (g_currentWorldX >= WORLD_MAX_X || g_currentWorldY >= WORLD_MAX_Y)
     {
         trace("Setting initial screen");
         set_screen(START_WORLD_X, START_WORLD_Y, true);
@@ -621,11 +623,11 @@ void draw_room()
     {
         switch (g_AnimTiles[i].type)
         {
-            case ATT_None:
+        case ATT_None:
             break;
 
-            case ATT_Flower:
-                draw_animtile(g_AnimTiles[i].xPos, g_AnimTiles[i].yPos, 0x23 + (0x4 * g_AnimTiles[i].phase), 0, 0, 0);
+        case ATT_Flower:
+            draw_animtile(g_AnimTiles[i].xPos, g_AnimTiles[i].yPos, 0x23 + (0x4 * g_AnimTiles[i].phase), 0, 0, 0);
             break;
         }
     }
@@ -635,7 +637,7 @@ void draw_interactables()
 {
     for (int i = 0; i < NUM_INTERACTABLES; ++i)
     {
-        //tracef("draw_interactables %d (%d)", i, g_Interactables[i].type);
+        // tracef("draw_interactables %d (%d)", i, g_Interactables[i].type);
         switch (g_Interactables[i].type)
         {
         case IT_None:
@@ -713,7 +715,6 @@ void draw_statusbar()
         gfx_setpixel(i, SCREEN_HEIGHT, 0x0003);
     }
 
-
     //  Micromap
     const int MapX = 4;
     const int MapY = 149;
@@ -755,34 +756,33 @@ void draw_statusbar()
     // tostr(buffer, sizeof(*MainWorldMap.World[0]));
     // gfx_drawstr(buffer, 64, 152, 0x21, false);
 
-    //tostr(buffer, g_rcPlayer.x);
-    //gfx_drawstr(buffer, 1, 152, 0x21, false);
-    //tostr(buffer, g_rcPlayer.y);
-    //gfx_drawstr(buffer, 14, 152, 0x21, false);
+    // tostr(buffer, g_rcPlayer.x);
+    // gfx_drawstr(buffer, 1, 152, 0x21, false);
+    // tostr(buffer, g_rcPlayer.y);
+    // gfx_drawstr(buffer, 14, 152, 0x21, false);
 
-    //tostr(buffer, g_currentWorldX);
-    //gfx_drawstr(buffer, 27, 152, 0x31, false);
-    //tostr(buffer, g_currentWorldY);
-    //gfx_drawstr(buffer, 41, 152, 0x31, false);
-    
-    //tostr(buffer, (int)g_gameState);
-    //gfx_drawstr(buffer, 57, 152, 0x31, false);
+    // tostr(buffer, g_currentWorldX);
+    // gfx_drawstr(buffer, 27, 152, 0x31, false);
+    // tostr(buffer, g_currentWorldY);
+    // gfx_drawstr(buffer, 41, 152, 0x31, false);
 
-    //tostr(buffer, (int)g_pauseState);
-    //gfx_drawstr(buffer, 67, 152, 0x31, false);
+    // tostr(buffer, (int)g_gameState);
+    // gfx_drawstr(buffer, 57, 152, 0x31, false);
 
-    //tostr(buffer, (int)g_pauseStateFramesLeft);
-    //gfx_drawstr(buffer, 77, 152, 0x31, false);
+    // tostr(buffer, (int)g_pauseState);
+    // gfx_drawstr(buffer, 67, 152, 0x31, false);
 
-    //tostr(buffer, (int)g_gamepad);
-    //gfx_drawstr(buffer, 87, 152, 0x31, false);
+    // tostr(buffer, (int)g_pauseStateFramesLeft);
+    // gfx_drawstr(buffer, 77, 152, 0x31, false);
 
-    //tostr(buffer, (int)g_swordSwingState);
-    //gfx_drawstr(buffer, 87, 152, 0x31, false);
+    // tostr(buffer, (int)g_gamepad);
+    // gfx_drawstr(buffer, 87, 152, 0x31, false);
 
-    //tostr(buffer, sizeof(DLG_IDLOOKUP));
-    //gfx_drawstr(buffer, 87, 152, 0x31, false);
+    // tostr(buffer, (int)g_swordSwingState);
+    // gfx_drawstr(buffer, 87, 152, 0x31, false);
 
+    // tostr(buffer, sizeof(DLG_IDLOOKUP));
+    // gfx_drawstr(buffer, 87, 152, 0x31, false);
 
     //  Inventory
     //  No transparency
@@ -806,61 +806,200 @@ void draw_statusbar()
     //  Active:
     if (g_selectedActiveItem != AI_None)
     {
-        *DRAW_COLORS = 0x4321;  //  0x4320 = White = transparent
+        *DRAW_COLORS = 0x4321; //  0x4320 = White = transparent
         blitSub(SPRITE_Hud, TILESIZE * 8 + 4, TILESIZE * 9, TILESIZE, TILESIZE, TILESIZE * (u32)g_selectedActiveItem, TILESIZE * 3, SPRITE_HudWidth, SPRITE_HudFlags);
     }
 
     //  Passive:
     if (g_selectedPassiveItem != PI_None)
     {
-        *DRAW_COLORS = 0x4321;  //  0x4320 = White = transparent
+        *DRAW_COLORS = 0x4321; //  0x4320 = White = transparent
         blitSub(SPRITE_Hud, TILESIZE * 6 + 4, TILESIZE * 9, TILESIZE, TILESIZE, TILESIZE * (u32)g_selectedPassiveItem, TILESIZE * 4, SPRITE_HudWidth, SPRITE_HudFlags);
     }
 
-    *DRAW_COLORS = 0x4320;  //  0x4320 = White = transparent
+    *DRAW_COLORS = 0x4320; //  0x4320 = White = transparent
 
     //  Hearts
-    const int HEART_E = 1;  //  Empty
-    const int HEART_H = 2;  //  Half
-    const int HEART_F = 3;  //  Full
+    const int HEART_E = 1; //  Empty
+    const int HEART_H = 2; //  Half
+    const int HEART_F = 3; //  Full
     int numHeartsReq = 2;
 
     u32 tileX = 0;
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 2, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 3, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 4, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 5, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 6, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 7, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 2, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 3, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 4, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 5, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 6, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H : HEART_E; numHeartsReq += 2;
+    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
+                                                                                                            : HEART_E;
+    numHeartsReq += 2;
     blitSub(SPRITE_Hud, HALFTILE * 7, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
 
     //  Currency
     blitSub(SPRITE_Hud, HALFTILE * 8 + 4, HALFTILE * 18 + 4, HALFTILE, HALFTILE, HALFTILE * 2, HALFTILE * 4, SPRITE_HudWidth, SPRITE_HudFlags);
     blitSub(SPRITE_Hud, HALFTILE * 9 + 4, HALFTILE * 18 + 4, HALFTILE, HALFTILE, HALFTILE * 3, HALFTILE * 4, SPRITE_HudWidth, SPRITE_HudFlags);
-    
+
     tostr(buffer, g_playerNumCoins);
     gfx_drawstr(buffer, HALFTILE * 10 + 4, HALFTILE * 18 + 5, 0x41, false);
 
     //  Frames
     tostr(buffer, (int)g_uTicks % 60);
-    gfx_drawstr(buffer, SCREEN_WIDTH+1, 153, 0x21, true);
+    gfx_drawstr(buffer, SCREEN_WIDTH + 1, 153, 0x21, true);
+}
+
+//  Corner points of the player's collision box (see the diagram in process_player_movement)
+enum
+{
+    PLAYER_COLL_LEFT = 4,
+    PLAYER_COLL_RIGHT = 12,
+    PLAYER_COLL_TOP = 8,
+    PLAYER_COLL_BOTTOM = 14,
+};
+
+//  Gets the two points the player's collision box would touch after stepping one pixel in
+//  (dx, dy). Only one of dx/dy should be non-zero.
+static void get_player_step_points(int dx, int dy, int *x1, int *y1, int *x2, int *y2)
+{
+    if (dx != 0)
+    {
+        *x1 = *x2 = g_rcPlayer.x + (dx < 0 ? PLAYER_COLL_LEFT - 1 : PLAYER_COLL_RIGHT + 1);
+        *y1 = g_rcPlayer.y + PLAYER_COLL_TOP;
+        *y2 = g_rcPlayer.y + PLAYER_COLL_BOTTOM;
+    }
+    else
+    {
+        *x1 = g_rcPlayer.x + PLAYER_COLL_LEFT;
+        *x2 = g_rcPlayer.x + PLAYER_COLL_RIGHT;
+        *y1 = *y2 = g_rcPlayer.y + (dy < 0 ? PLAYER_COLL_TOP - 1 : PLAYER_COLL_BOTTOM + 1);
+    }
+}
+
+//  Can the player move one pixel in (dx, dy) without walking into a wall or NPC?
+static bool can_player_step(int dx, int dy)
+{
+    int x1, y1, x2, y2;
+    get_player_step_points(dx, dy, &x1, &y1, &x2, &y2);
+
+    u8 newX1, newY1, newX2, newY2;
+    get_tile_from_point(x1, y1, &newX1, &newY1);
+    get_tile_from_point(x2, y2, &newX2, &newY2);
+
+    return can_move_onto_tile(get_meta_tile(newX1, newY1)) &&
+           can_move_onto_tile(get_meta_tile(newX2, newY2)) &&
+           !is_tile_blocked_by_npc(newX1, newY1) &&
+           !is_tile_blocked_by_npc(newX2, newY2);
+}
+
+//  Like can_player_step, but also refuses to leave the screen: knockback should never
+//  trigger a screen scroll.
+static bool can_player_knockback_step(int dx, int dy)
+{
+    int x1, y1, x2, y2;
+    get_player_step_points(dx, dy, &x1, &y1, &x2, &y2);
+
+    if (x1 < 0 || y1 < 0 || x2 >= SCREEN_WIDTH || y2 >= SCREEN_HEIGHT)
+    {
+        return false;
+    }
+
+    return can_player_step(dx, dy);
+}
+
+void damage_player(const struct Rect *pRcSource)
+{
+    if (g_damageFramesLeft > 0)
+    {
+        return; //  Still invulnerable from the last hit
+    }
+
+    //  Push away from the source along whichever axis separates us most (4-way, Zelda style)
+    int dx = (g_rcPlayer.x + g_rcPlayer.w / 2) - (pRcSource->x + pRcSource->w / 2);
+    int dy = (g_rcPlayer.y + g_rcPlayer.h / 2) - (pRcSource->y + pRcSource->h / 2);
+    g_damagePushX = 0;
+    g_damagePushY = 0;
+    if (abs(dx) >= abs(dy))
+    {
+        g_damagePushX = (dx < 0) ? -1 : 1;
+    }
+    else
+    {
+        g_damagePushY = (dy < 0) ? -1 : 1;
+    }
+
+    g_damageFramesLeft = DAMAGE_FLASH_FRAMES;
+    g_damagePushFramesLeft = DAMAGE_PUSH_FRAMES;
+
+    g_playerNumHalfHearts--;
+
+    sfx_damage();
+}
+
+static void tick_player_knockback()
+{
+    if (g_damagePushFramesLeft == 0)
+    {
+        return;
+    }
+    g_damagePushFramesLeft--;
+
+    if (g_transitionFramesLeft > 0 || g_bShowingDialogBG)
+    {
+        return;
+    }
+
+    //  Fast to start with, then slowing down
+    int speed = (g_damagePushFramesLeft >= DAMAGE_PUSH_FRAMES - 8) ? 2 : 1;
+    for (int i = 0; i < speed; ++i)
+    {
+        if (g_damagePushX != 0 && can_player_knockback_step(g_damagePushX, 0))
+        {
+            g_rcPlayer.x += g_damagePushX;
+        }
+        if (g_damagePushY != 0 && can_player_knockback_step(0, g_damagePushY))
+        {
+            g_rcPlayer.y += g_damagePushY;
+        }
+    }
 }
 
 void process_player_movement()
@@ -875,7 +1014,12 @@ void process_player_movement()
         return;
     }
 
-    if( g_swordSwingState != Swing_Off)
+    if (g_swordSwingState != Swing_Off)
+    {
+        return;
+    }
+
+    if (g_damagePushFramesLeft > 0)
     {
         return;
     }
@@ -961,100 +1105,69 @@ void process_player_movement()
     //  oooo---------ooo
     //  oooooooooooooooo
 
-
     if (bWantsMoveLeft)
     {
-        u8 newX1, newY1, newX2, newY2;
-        get_tile_from_point(g_rcPlayer.x + 4 - 1, g_rcPlayer.y + 8, &newX1, &newY1);
-        get_tile_from_point(g_rcPlayer.x + 4 - 1, g_rcPlayer.y + 14, &newX2, &newY2);
-
-        //  If my left side is allowed near my top and bottom to move onto the
-        //   tile to the left of me, do so
-        if (can_move_onto_tile(get_meta_tile(newX1, newY1)) &&
-            can_move_onto_tile(get_meta_tile(newX2, newY2)) &&
-            !is_tile_blocked_by_npc(newX1, newY1) &&
-            !is_tile_blocked_by_npc(newX2, newY2))
+        if (can_player_step(-1, 0))
         {
             g_rcPlayer.x--;
         }
         else
         {
-            //trace("blocking left");
+            // trace("blocking left");
         }
-
     }
     else if (bWantsMoveRight)
     {
-        u8 newX1, newY1, newX2, newY2;
-        get_tile_from_point(g_rcPlayer.x + 12 + 1, g_rcPlayer.y + 8, &newX1, &newY1);
-        get_tile_from_point(g_rcPlayer.x + 12 + 1, g_rcPlayer.y + 14, &newX2, &newY2);
-        //  If my right side is allowed near the top and bottom to move onto the
-        //   tile to the left of me, do so
-        if (can_move_onto_tile(get_meta_tile(newX1, newY1)) &&
-            can_move_onto_tile(get_meta_tile(newX2, newY2)) &&
-            !is_tile_blocked_by_npc(newX1, newY1) &&
-            !is_tile_blocked_by_npc(newX2, newY2))
+        if (can_player_step(1, 0))
         {
             g_rcPlayer.x++;
         }
         else
         {
-            //trace("blocking right");
+            // trace("blocking right");
         }
     }
 
     if (bWantsMoveUp)
     {
-        u8 newX1, newY1, newX2, newY2;
-        get_tile_from_point(g_rcPlayer.x + 4, g_rcPlayer.y + 8 - 1, &newX1, &newY1);
-        get_tile_from_point(g_rcPlayer.x + 12, g_rcPlayer.y + 8 - 1, &newX2, &newY2);
-        //  If my top side is allowed near my top left and right to move onto the
-        //   tile above me, do so
-        if (can_move_onto_tile(get_meta_tile(newX1, newY1)) &&
-            can_move_onto_tile(get_meta_tile(newX2, newY2)) &&
-            !is_tile_blocked_by_npc(newX1, newY1) &&
-            !is_tile_blocked_by_npc(newX2, newY2))
+        if (can_player_step(0, -1))
         {
             g_rcPlayer.y--;
         }
         else
         {
-            //trace("blocking top");
+            // trace("blocking top");
         }
     }
     else if (bWantsMoveDown)
     {
-        u8 newX1, newY1, newX2, newY2;
-        get_tile_from_point(g_rcPlayer.x + 4, g_rcPlayer.y + 14 + 1, &newX1, &newY1);
-        get_tile_from_point(g_rcPlayer.x + 12, g_rcPlayer.y + 14 + 1, &newX2, &newY2);
-
-        //  If my bottom side is allowed near the bottom left and right to move onto the
-        //   tile below me, do so
-        if (can_move_onto_tile(get_meta_tile(newX1, newY1)) &&
-            can_move_onto_tile(get_meta_tile(newX2, newY2)) &&
-            !is_tile_blocked_by_npc(newX1, newY1) &&
-            !is_tile_blocked_by_npc(newX2, newY2))
+        if (can_player_step(0, 1))
         {
             g_rcPlayer.y++;
         }
         else
         {
-            //trace("blocking bottom");
+            // trace("blocking bottom");
         }
     }
 
-    
+    //  Rooms inside buildings are walled in; never scroll to a neighbouring overworld screen from one
+    if (is_indoors())
+    {
+        return;
+    }
+
     //  FIX
     const int SCREEN_LIM_LEFT_PX = -2;
     const int SCREEN_LIM_RIGHT_PX = -2;
-    
+
     if (g_rcPlayer.x < SCREEN_LIM_LEFT_PX)
     {
         set_screen(g_currentWorldX - 1, g_currentWorldY, false);
         g_rcPlayer.x = SCREEN_WIDTH - TILESIZE + SCREEN_LIM_RIGHT_PX;
     }
     else if (g_rcPlayer.x > SCREEN_WIDTH - TILESIZE + SCREEN_LIM_RIGHT_PX)
-    { 
+    {
         set_screen(g_currentWorldX + 1, g_currentWorldY, false);
         g_rcPlayer.x = 0;
     }
@@ -1070,17 +1183,17 @@ void process_player_movement()
         g_rcPlayer.y = 0;
     }
 
-    //gfx_debughighlightpixel(g_rcPlayer.x + 4, g_rcPlayer.y + 8);
-    //gfx_debughighlightpixel(g_rcPlayer.x + 4, g_rcPlayer.y + 14);
-    //gfx_debughighlightpixel(g_rcPlayer.x + 12, g_rcPlayer.y + 8);
-    //gfx_debughighlightpixel(g_rcPlayer.x + 12, g_rcPlayer.y + 14);
+    // gfx_debughighlightpixel(g_rcPlayer.x + 4, g_rcPlayer.y + 8);
+    // gfx_debughighlightpixel(g_rcPlayer.x + 4, g_rcPlayer.y + 14);
+    // gfx_debughighlightpixel(g_rcPlayer.x + 12, g_rcPlayer.y + 8);
+    // gfx_debughighlightpixel(g_rcPlayer.x + 12, g_rcPlayer.y + 14);
 
-    //struct Rect rc;
-    //rc.x = g_rcPlayer.x + 4;
-    //rc.y = g_rcPlayer.y + 8;
-    //rc.w = g_rcPlayer.w + 8;
-    //rc.h = g_rcPlayer.h + 6;
-    //gfx_debughighlightrect(rc);
+    // struct Rect rc;
+    // rc.x = g_rcPlayer.x + 4;
+    // rc.y = g_rcPlayer.y + 8;
+    // rc.w = g_rcPlayer.w + 8;
+    // rc.h = g_rcPlayer.h + 6;
+    // gfx_debughighlightrect(rc);
 }
 
 void start()
@@ -1089,16 +1202,17 @@ void start()
     // PALETTE[1] = 0xcccccc;    //  Grey
     // PALETTE[2] = 0xff0000;    //  Red
     // PALETTE[3] = 0xffff00;    //  Yellow
-    //PALETTE[0] = 0xe0f8cf; //
-    //PALETTE[1] = 0x86c06c; //  GB
-    //PALETTE[2] = 0x306850; //
-    //PALETTE[3] = 0x071821; //
+    // PALETTE[0] = 0xe0f8cf; //
+    // PALETTE[1] = 0x86c06c; //  GB
+    // PALETTE[2] = 0x306850; //
+    // PALETTE[3] = 0x071821; //
     PALETTE[0] = 0xffffff; //
     PALETTE[1] = 0xaaaaaa; //  black greys and white
     PALETTE[2] = 0x666666; //
     PALETTE[3] = 0x000000; //
 
     clear_screen();
+    reset_doors();
 
     //  Saveload progress? TBD
     init_progress();
@@ -1109,17 +1223,17 @@ void start()
 bool do_dirty_splash_screen()
 {
     const int TotalDuration = 250;
-    #ifdef NO_SPLASH
+#ifdef NO_SPLASH
     static u32 g_splashFramesLeft = 0;
-    #else
+#else
     static u32 g_splashFramesLeft = TotalDuration;
-    #endif
+#endif
 
     if (g_splashFramesLeft > 0)
     {
         g_splashFramesLeft--;
-        
-        if( g_splashFramesLeft <= 0 )
+
+        if (g_splashFramesLeft <= 0)
         {
             //  Reset palette
             PALETTE[0] = 0xffffff; //
@@ -1143,7 +1257,7 @@ bool do_dirty_splash_screen()
             //  Fade out
             pct = (float)(g_splashFramesLeft) / FadeOutFrames;
         }
-        //pct = clampf(pct, 0.0f, 1.0f);
+        // pct = clampf(pct, 0.0f, 1.0f);
 
         u32 col1 = (u32)((float)0xff * pct);
         u32 col2 = (u32)((float)0xaa * pct);
@@ -1154,11 +1268,11 @@ bool do_dirty_splash_screen()
         PALETTE[1] = col2 | col2 << 8 | col2 << 16 | col2 << 24;
         PALETTE[2] = col3 | col3 << 8 | col3 << 16 | col3 << 24;
         PALETTE[3] = 0x000000;
-        
-        //tracef("%d %d", (u32)pct, PALETTE[0]);
+
+        // tracef("%d %d", (u32)pct, PALETTE[0]);
 
         *DRAW_COLORS = 0x4321;
-        memset(FRAMEBUFFER, 0 | (0 << 2) | (0 << 4) | (0 << 6), 160*160/4);
+        memset(FRAMEBUFFER, 0 | (0 << 2) | (0 << 4) | (0 << 6), 160 * 160 / 4);
 
         int yOffset = clamp((TotalDuration - g_splashFramesLeft) / 2, 0, 32) * 2;
 
@@ -1168,11 +1282,12 @@ bool do_dirty_splash_screen()
 
         if (g_splashFramesLeft < 150)
         {
-            static int n = 0; n++;
+            static int n = 0;
+            n++;
             gfx_drawstrn("Presents...", 60, 94, 0x40, false, n / 2);
         }
 
-        if( g_splashFramesLeft < 180)
+        if (g_splashFramesLeft < 180)
         {
             static int delayFrames = 0;
             if (delayFrames > 0)
@@ -1226,9 +1341,8 @@ void update()
     input_update_early();
     g_uTicks++;
 
-
     static int resetCount = 0;
-    if (g_gameState == INGAME && !g_bShowingDialogBG)
+    if (g_gameState == INGAME && !g_bShowingDialogBG && !is_fading())
     {
         if (button_held(BUTTON_1) && button_held(BUTTON_2) && button_held(BUTTON_UP) && button_held(BUTTON_LEFT))
         {
@@ -1244,7 +1358,7 @@ void update()
         else
         {
             resetCount = 0;
-            //if (button_held(BUTTON_1) && button_held(BUTTON_2))
+            // if (button_held(BUTTON_1) && button_held(BUTTON_2))
             if (button_newly_pressed(BUTTON_2))
             {
                 toggle_pause();
@@ -1252,15 +1366,16 @@ void update()
         }
     }
 
-    if(g_gameState == INGAME)
+    if (g_gameState == INGAME)
     {
         if (g_damageFramesLeft > 0)
         {
             g_damageFramesLeft--;
         }
+        tick_player_knockback();
     }
 
-    if (g_transitionFramesLeft == 0)
+    if (g_transitionFramesLeft == 0 && !is_fading())
     {
         //  process_interaction
         if (button_newly_pressed(BUTTON_1))
@@ -1279,8 +1394,8 @@ void update()
             }
             else
             {
-                //trace("testing for interactables!");
-                //  Test for interactable
+                // trace("testing for interactables!");
+                //   Test for interactable
                 bool bInteractableFound = false;
                 for (int i = 0; i < NUM_INTERACTABLES; ++i)
                 {
@@ -1316,11 +1431,11 @@ void update()
                 process_player_movement();
                 process_player_movement();
                 process_player_movement();
-            }    
+            }
         }
     }
 
-	//	not sure about this?
+    //	not sure about this?
     if (g_gameState == PAUSE)
     {
         if (button_newly_pressed(BUTTON_2))
@@ -1328,13 +1443,9 @@ void update()
             toggle_pause();
         }
     }
-    else if(g_gameState == INGAME)
-    {
-        if (g_damageFramesLeft > 0)
-        {
-            g_damageFramesLeft--;
-        }
-    }
+
+    //  Walking onto a door/exit: fade out, swap room, fade in
+    tick_doors();
 
     music_tick(g_Progress.musicBoxState == 1, g_Progress.musicBoxState == 1);
 
@@ -1376,5 +1487,5 @@ void update()
 
     gfx_drawdebugpixels();
 
-    //tracef("%dx%d", g_rcPlayer.x, g_rcPlayer.y);
+    // tracef("%dx%d", g_rcPlayer.x, g_rcPlayer.y);
 }
