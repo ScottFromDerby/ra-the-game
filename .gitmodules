@@ -1,3 +1,0 @@
-[submodule "wasi-sdk"]
-	path = wasi-sdk
-	url = https://github.com/WebAssembly/wasi-sdk

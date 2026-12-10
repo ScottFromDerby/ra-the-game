@@ -48,5 +48,5 @@ w4 bundle --html testout.html build/cart.wasm
   with a step-by-step tutorial.
 - [GitHub](https://github.com/aduros/wasm4): Submit an issue or PR. Contributions are welcome!
 - Make not working on Windows? Download [msys2](https://www.msys2.org/), add to PATH
-- WASM4SDK not present? Download [wasi-sdk-19.0](https://github.com/WebAssembly/wasi-sdk/releases)
+- WASI SDK not present? Download [wasi-sdk-20.0](https://github.com/WebAssembly/wasi-sdk/releases), extract it (e.g. to `wasi-sdk-20.0/` in this folder, which git ignores) and set `WASI_SDK_PATH` to that folder
 - w4 missing? https://wasm4.org/docs/getting-started/setup
