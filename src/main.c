@@ -1,16 +1,13 @@
 #include "wasm4.h"
 #include "main.h"
 
-#include "animtiles.h"
 #include "collectable.h"
 #include "dialog.h"
-#include "dialog_data.h"
 #include "doors.h"
 #include "enemy.h"
 #include "gfx.h"
 #include "input.h"
 #include "interactables.h"
-#include "mapdata.h"
 #include "music.h"
 #include "player.h"
 #include "progress.h"
@@ -20,7 +17,6 @@
 #include "pause.h"
 #include "sfx.h"
 #include "splash.h"
-#include "tools.h"
 #include "vfx.h"
 
 u32 g_uTicks = 0;
