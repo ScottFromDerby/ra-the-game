@@ -3,6 +3,7 @@
 #include "gfx_overworld.h"
 #include "gfx_interiors.h"
 #include "main.h"
+#include "player.h"
 #include "room.h"
 
 void get_tile_from_point(int x, int y, u8 *xTile, u8 *yTile)

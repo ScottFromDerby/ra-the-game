@@ -277,3 +277,18 @@ void draw_interactables()
         }
     }
 }
+
+bool is_tile_blocked_by_npc(u8 x, u8 y)
+{
+    for (int i = 0; i < NUM_INTERACTABLES; ++i)
+    {
+        if (((g_Interactables[i].interactableFlags & INTERACTABLE_BLOCK_PLAYER) != 0) &&
+            (g_Interactables[i].xPos == x) &&
+            (g_Interactables[i].yPos == y))
+        {
+            // trace("Blocked by NPC");
+            return true;
+        }
+    }
+    return false;
+}

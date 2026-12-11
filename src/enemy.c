@@ -1,6 +1,7 @@
 #include "wasm4.h"
 #include "enemy.h"
 #include "main.h"
+#include "player.h"
 #include "gfx.h"
 
 #include "tools.h"

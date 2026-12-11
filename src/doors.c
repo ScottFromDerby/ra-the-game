@@ -1,6 +1,7 @@
 #include "wasm4.h"
 #include "mapdata.h"
 #include "main.h"
+#include "player.h"
 #include "room.h"
 
 #include "dialog.h"

@@ -48,6 +48,9 @@ void tick_interactables();
 
 void draw_interactables();
 
+//  Is there an NPC standing on this tile that the player can't walk through?
+bool is_tile_blocked_by_npc(u8 x, u8 y);
+
 void on_interact(struct Interactable* pInteractedWith);
 
 void on_dialog_confirm();

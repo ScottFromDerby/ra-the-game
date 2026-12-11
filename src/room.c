@@ -1,6 +1,7 @@
 #include "wasm4.h"
 #include "room.h"
 #include "main.h"
+#include "player.h"
 
 #include "animtiles.h"
 #include "collectable.h"
