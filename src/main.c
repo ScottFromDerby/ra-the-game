@@ -51,16 +51,9 @@ void start()
     load_game();
 }
 
-void update()
+//  Reset-save combo (hold A+B+Up+Left for a second) and opening the pause menu
+static void handle_system_input()
 {
-    if (do_dirty_splash_screen())
-    {
-        return;
-    }
-
-    input_update_early();
-    g_uTicks++;
-
     static int resetCount = 0;
     if (g_gameState == INGAME && !g_bShowingDialogBG && !is_fading())
     {
@@ -78,13 +71,81 @@ void update()
         else
         {
             resetCount = 0;
-            // if (button_held(BUTTON_1) && button_held(BUTTON_2))
             if (button_newly_pressed(BUTTON_2))
             {
                 toggle_pause();
             }
         }
     }
+}
+
+//  A button: advance dialog, talk to the NPC in front of the player, or swing the sword.
+//  Otherwise, walk.
+static void handle_player_input()
+{
+    if (g_gameState != INGAME || g_transitionFramesLeft > 0 || is_fading())
+    {
+        return;
+    }
+
+    if (button_newly_pressed(BUTTON_1))
+    {
+        if (g_bShowingDialogBG)
+        {
+            if (g_bDialogFinished)
+            {
+                on_dialog_confirm();
+            }
+            else
+            {
+                g_bDialogSpeedup = true;
+            }
+        }
+        else
+        {
+            //  Test for interactable
+            bool bInteractableFound = false;
+            for (int i = 0; i < NUM_INTERACTABLES; ++i)
+            {
+                if (g_Interactables[i].type != IT_None)
+                {
+                    u8 targetXTile;
+                    u8 targetYTile;
+                    get_tile_infront_of_player(&targetXTile, &targetYTile);
+                    if (g_Interactables[i].xPos == targetXTile && g_Interactables[i].yPos == targetYTile)
+                    {
+                        //  Trying to interact
+                        on_interact(&g_Interactables[i]);
+                        bInteractableFound = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!bInteractableFound)
+            {
+                start_swing_sword();
+            }
+        }
+    }
+    else
+    {
+        process_player_movement();
+        //  Debug go faster
+        if (button_held(BUTTON_2))
+        {
+            process_player_movement();
+            process_player_movement();
+            process_player_movement();
+            process_player_movement();
+        }
+    }
+}
+
+//  Game logic for one frame. Nothing in here draws.
+static void tick_game()
+{
+    handle_system_input();
 
     if (g_gameState == INGAME)
     {
@@ -95,117 +156,62 @@ void update()
         tick_player_knockback();
     }
 
-    if (g_transitionFramesLeft == 0 && !is_fading())
-    {
-        //  process_interaction
-        if (button_newly_pressed(BUTTON_1))
-        {
-            // trace("button newly pressed!");
-            if (g_bShowingDialogBG)
-            {
-                if (g_bDialogFinished)
-                {
-                    on_dialog_confirm();
-                }
-                else
-                {
-                    g_bDialogSpeedup = true;
-                }
-            }
-            else
-            {
-                // trace("testing for interactables!");
-                //   Test for interactable
-                bool bInteractableFound = false;
-                for (int i = 0; i < NUM_INTERACTABLES; ++i)
-                {
-                    if (g_Interactables[i].type != IT_None)
-                    {
-                        u8 targetXTile;
-                        u8 targetYTile;
-                        get_tile_infront_of_player(&targetXTile, &targetYTile);
-                        // tracef("tileinfront= %d %d", targetXTile, targetYTile);
-                        if (g_Interactables[i].xPos == targetXTile && g_Interactables[i].yPos == targetYTile)
-                        {
-                            //  Trying to interact
-                            on_interact(&g_Interactables[i]);
-                            bInteractableFound = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!bInteractableFound)
-                {
-                    start_swing_sword();
-                }
-            }
-        }
-        else
-        {
-            process_player_movement();
-            //  Debug go faster
-            if (button_held(BUTTON_2))
-            {
-                process_player_movement();
-                process_player_movement();
-                process_player_movement();
-                process_player_movement();
-            }
-        }
-    }
-
-    //	not sure about this?
-    if (g_gameState == PAUSE)
-    {
-        if (button_newly_pressed(BUTTON_2))
-        {
-            toggle_pause();
-        }
-    }
+    handle_player_input();
 
     //  Walking onto a door/exit: fade out, swap room, fade in
     tick_doors();
 
     music_tick(g_Progress.musicBoxState == 1, g_Progress.musicBoxState == 1);
-
     tick_sfx();
 
-    update_room();
+    //  The world is frozen while the pause menu is open
+    if (g_gameState == INGAME)
+    {
+        //  Scenery keeps animating behind a dialog box...
+        update_room();
+        tick_interactables();
+        tick_vfx();
 
-    draw_room();
-
-    tick_interactables();
-
-    draw_interactables();
-
-    tick_enemies();
-
-    draw_enemies();
-
-    tick_collectables();
-
-    draw_collectables();
-
-    draw_player();
-
-    tick_weapon();
-
-    tick_vfx();
-
-    draw_vfx();
+        //  ...but enemies, pickups and the sword wait until it's closed
+        if (!g_bShowingDialogBG)
+        {
+            tick_enemies();
+            tick_collectables();
+            tick_weapon();
+        }
+    }
 
     tick_pause();
+}
 
+//  Draws one frame, back to front. Should not change game state
+//  (exception: draw_dialog advances the typewriter text).
+static void draw_game()
+{
+    draw_room();
+    draw_interactables();
+    draw_enemies();
+    draw_collectables();
+    draw_player();
+    draw_vfx();
     draw_pause();
-
     draw_statusbar();
-
     draw_dialog();
+    gfx_drawdebugpixels();
+}
+
+void update()
+{
+    if (do_dirty_splash_screen())
+    {
+        return;
+    }
+
+    input_update_early();
+    g_uTicks++;
+
+    tick_game();
+    draw_game();
 
     input_update_late();
-
-    gfx_drawdebugpixels();
-
-    // tracef("%dx%d", g_rcPlayer.x, g_rcPlayer.y);
 }
