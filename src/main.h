@@ -1,5 +1,22 @@
 #pragma once
 
+#include "wasm4.h"
+
+enum Direction
+{
+    Left,
+    Right,
+    Up,
+    Down,
+};
+
+enum GameState
+{
+    INGAME,
+    PAUSE,
+    GAMEOVER
+};
+
 extern struct Rect g_rcPlayer;
 extern u8 g_currentWorldX;
 extern u8 g_currentWorldY;
@@ -26,22 +43,8 @@ extern enum Direction g_transitionDirection;
 
 extern u32 g_uTicks;
 
-enum Direction
-{
-    Left,
-    Right,
-    Up,
-    Down,
-};
-
 extern enum Direction g_currentFacing;
 
-enum GameState
-{
-    INGAME,
-    PAUSE,
-    GAMEOVER
-};
 extern enum GameState g_gameState;
 
 extern struct ScreenMeta g_currentScreen;
