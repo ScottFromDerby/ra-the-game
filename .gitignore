@@ -64,3 +64,7 @@ dkms.conf
 
 # Local WASI SDK install (point WASI_SDK_PATH at it)
 /wasi-sdk*/
+
+# Deploy script and its output
+/deploy.bat
+/rathegame_latest.html
