@@ -39,14 +39,14 @@ void draw_player_sprite()
     u32 spriteSheetRenderFlags = 0;
     switch (g_currentFacing)
     {
-    case Up:
+    case DIR_Up:
         spriteSheetOffsetX = TILESIZE;
         spriteSheetOffsetY = TILESIZE;
         //  NB. Plus 6 so that char immediately goes into alt-step as soon as it is pressed
         //spriteSheetRenderFlags = (((g_upHeldFrames + 6) % 14) > 7) ? BLIT_FLIP_X : 0;
         spriteSheetRenderFlags = (((g_upHeldFrames + (FRAME_CYCLE - 1)) % (FRAME_CYCLE * 2)) > FRAME_CYCLE) ? BLIT_FLIP_X : 0;
         break;
-    case Down:
+    case DIR_Down:
         spriteSheetOffsetX = 0;
         spriteSheetOffsetY = TILESIZE;
 
@@ -58,12 +58,12 @@ void draw_player_sprite()
 
         spriteSheetRenderFlags = (((g_downHeldFrames + (FRAME_CYCLE - 1)) % (FRAME_CYCLE * 2)) > FRAME_CYCLE) ? BLIT_FLIP_X : 0;
         break;
-    case Right:
+    case DIR_Right:
         spriteSheetOffsetX = (((g_rightHeldFrames + (FRAME_CYCLE - 1)) % (FRAME_CYCLE * 2)) > FRAME_CYCLE) ? 3 * TILESIZE : 2 * TILESIZE;
         spriteSheetOffsetY = TILESIZE;
         spriteSheetRenderFlags = BLIT_FLIP_X;
         break;
-    case Left:
+    case DIR_Left:
         spriteSheetOffsetX = (((g_leftHeldFrames + (FRAME_CYCLE - 1)) % (FRAME_CYCLE * 2)) > FRAME_CYCLE) ? 3 * TILESIZE : 2 * TILESIZE;
         spriteSheetOffsetY = TILESIZE;
         spriteSheetRenderFlags = 0;
@@ -76,20 +76,20 @@ void draw_player_sprite()
     int playerExtraOffsetY = 0;
     if (g_transitionFramesLeft > 0)
     {
-        if (g_transitionDirection == Left)
+        if (g_transitionDirection == DIR_Left)
         {
             playerExtraOffsetX = -g_transitionFramesLeft;
         }
-        else if (g_transitionDirection == Right)
+        else if (g_transitionDirection == DIR_Right)
         {
             playerExtraOffsetX = g_transitionFramesLeft;
         }
 
-        if (g_transitionDirection == Up)
+        if (g_transitionDirection == DIR_Up)
         {
             playerExtraOffsetY = -g_transitionFramesLeft;
         }
-        else if (g_transitionDirection == Down)
+        else if (g_transitionDirection == DIR_Down)
         {
             playerExtraOffsetY = g_transitionFramesLeft;
         }
@@ -130,26 +130,26 @@ void draw_player_sprite()
         u32 tileWantedX = TILESIZE * 2;
         u32 tileWantedY = TILESIZE * 3;
 
-        if (g_currentFacing == Left)
+        if (g_currentFacing == DIR_Left)
         {
             spriteSheetRenderFlags = 0;
             tileWantedX = TILESIZE * 2;
             tileWantedY = TILESIZE * 3;
         }
-        else if (g_currentFacing == Right)
+        else if (g_currentFacing == DIR_Right)
         {
             spriteSheetRenderFlags = BLIT_FLIP_X;
             tileWantedX = TILESIZE * 2;
             tileWantedY = TILESIZE * 3;
         }
-        else if (g_currentFacing == Up)
+        else if (g_currentFacing == DIR_Up)
         {
             spriteSheetRenderFlags = 0;
             tileWantedX = TILESIZE * 1;
             tileWantedY = TILESIZE * 3;
             playerExtraOffsetY = -2;
         }
-        else if (g_currentFacing == Down)
+        else if (g_currentFacing == DIR_Down)
         {
             spriteSheetRenderFlags = 0;
             tileWantedX = TILESIZE * 0;
@@ -172,7 +172,7 @@ void draw_weapon()
     //trace("draw_weapon");
     switch (g_currentFacing)
     {
-        case Down:
+        case DIR_Down:
         switch (g_swordSwingState)
         {
             case Swing_Side:
@@ -198,7 +198,7 @@ void draw_weapon()
             break;
         }
         break;
-        case Left:
+        case DIR_Left:
         
         switch (g_swordSwingState)
         {
@@ -225,7 +225,7 @@ void draw_weapon()
             break;
         }
         break;
-        case Right:
+        case DIR_Right:
         
         switch (g_swordSwingState)
         {
@@ -252,7 +252,7 @@ void draw_weapon()
             break;
         }
         break;
-        case Up:
+        case DIR_Up:
         switch (g_swordSwingState)
         {
             case Swing_Side:
@@ -291,28 +291,28 @@ void get_sword_rect(struct Rect* rcSwordPos)
     {
         switch (g_currentFacing)
         {
-            case Up:
+            case DIR_Up:
                 rcSwordPos->w = 10;
                 rcSwordPos->h = 16;
                 rcSwordPos->x = g_rcPlayer.x-1;
                 rcSwordPos->y = g_rcPlayer.y-17;
                 //gfx_debughighlightrect(*rcSwordPos);
                 return;
-            case Down:
+            case DIR_Down:
                 rcSwordPos->w = 10;
                 rcSwordPos->h = 16;
                 rcSwordPos->x = g_rcPlayer.x+5;
                 rcSwordPos->y = g_rcPlayer.y+17;
                 //gfx_debughighlightrect(*rcSwordPos);
                 return;
-            case Left:
+            case DIR_Left:
                 rcSwordPos->w = 16;
                 rcSwordPos->h = 10;
                 rcSwordPos->x = g_rcPlayer.x-15;
                 rcSwordPos->y = g_rcPlayer.y+5;
                 //gfx_debughighlightrect(*rcSwordPos);
                 return;
-            case Right:
+            case DIR_Right:
                 rcSwordPos->w = 16;
                 rcSwordPos->h = 10;
                 rcSwordPos->x = g_rcPlayer.x+15;
@@ -423,7 +423,7 @@ u8 g_downHeldFrames = 0;
 u8 g_leftHeldFrames = 0;
 u8 g_rightHeldFrames = 0;
 
-enum Direction g_currentFacing = Down;
+enum Direction g_currentFacing = DIR_Down;
 
 //  Logical screen position and renderable w/h
 struct Rect g_rcPlayer = {0, 0, TILESIZE, TILESIZE};
@@ -600,7 +600,7 @@ void process_player_movement()
     bool bWantsMoveUp = false;
 
     //  Process player movement
-    if (g_gameState == INGAME)
+    if (g_gameState == GS_InGame)
     {
         if (button_held(BUTTON_RIGHT))
         {
@@ -609,7 +609,7 @@ void process_player_movement()
             g_rightHeldFrames++;
             if (g_upHeldFrames == 0 && g_downHeldFrames == 0)
             {
-                g_currentFacing = Right;
+                g_currentFacing = DIR_Right;
             }
         }
         else if (button_held(BUTTON_LEFT))
@@ -619,7 +619,7 @@ void process_player_movement()
             g_leftHeldFrames++;
             if (g_upHeldFrames == 0 && g_downHeldFrames == 0)
             {
-                g_currentFacing = Left;
+                g_currentFacing = DIR_Left;
             }
         }
         else
@@ -634,7 +634,7 @@ void process_player_movement()
             g_downHeldFrames++;
             if (g_leftHeldFrames == 0 && g_rightHeldFrames == 0)
             {
-                g_currentFacing = Down;
+                g_currentFacing = DIR_Down;
             }
         }
         else if (button_held(BUTTON_UP))
@@ -644,7 +644,7 @@ void process_player_movement()
             g_upHeldFrames++;
             if (g_leftHeldFrames == 0 && g_rightHeldFrames == 0)
             {
-                g_currentFacing = Up;
+                g_currentFacing = DIR_Up;
             }
         }
         else

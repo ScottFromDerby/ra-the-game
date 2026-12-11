@@ -139,7 +139,7 @@ static void go_through_door()
         //  Stand just inside, above the exit tile, facing into the room
         g_rcPlayer.x = pDoor->exitTileX * TILESIZE;
         g_rcPlayer.y = (pDoor->exitTileY - 1) * TILESIZE - PLAYER_FEET_OFFSET;
-        g_currentFacing = Up;
+        g_currentFacing = DIR_Up;
     }
     else
     {
@@ -150,14 +150,14 @@ static void go_through_door()
         //  NB. set position before set_screen(), as that saves the game.
         g_rcPlayer.x = pDoor->tileX * TILESIZE;
         g_rcPlayer.y = (pDoor->tileY + 1) * TILESIZE - PLAYER_FEET_OFFSET;
-        g_currentFacing = Down;
+        g_currentFacing = DIR_Down;
         set_screen(pDoor->worldX, pDoor->worldY, true);
     }
 }
 
 static void check_for_door()
 {
-    if (g_gameState != INGAME || g_bShowingDialogBG || g_transitionFramesLeft > 0)
+    if (g_gameState != GS_InGame || g_bShowingDialogBG || g_transitionFramesLeft > 0)
     {
         return;
     }

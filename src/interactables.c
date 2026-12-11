@@ -30,6 +30,10 @@ void add_interactable(enum InteractableType type, u8 xPos, u8 yPos, u8 interacta
             g_Interactables[i].xPos = xPos;
             g_Interactables[i].yPos = yPos;
             g_Interactables[i].interactableFlags = interactableFlags;
+            //  Slots are reused between screens: don't inherit the previous occupant's state
+            g_Interactables[i].ticks = 0;
+            g_Interactables[i].gfxPhase = 0;
+            g_Interactables[i].interactPhase = 0;
             return;
         }
     }
@@ -39,36 +43,14 @@ void add_interactable(enum InteractableType type, u8 xPos, u8 yPos, u8 interacta
 
 void tick_interactable(struct Interactable* pInteractable)
 {
+    //  Every interactable flips its sprite every 30 frames; the music box only while it's playing
+    bool bAnimates = (pInteractable->type != IT_MusicBox) || (g_Progress.musicBoxState == 1);
+
     pInteractable->ticks++;
-    switch( pInteractable->type )
+    if (bAnimates && pInteractable->ticks == 30)
     {
-        case IT_None:
-        break;
-        case IT_StartTestNPC:
-            if( pInteractable->ticks == 30)
-            {
-                pInteractable->ticks = 0;
-                pInteractable->gfxPhase = (pInteractable->gfxPhase + 1) % 2;
-            }
-        break;
-        case IT_AnotherNPC:
-        case IT_RA_NPC01:
-        case IT_RA_NPC02:
-        case IT_RA_NPC03:
-        case IT_RA_NPC04:
-            if( pInteractable->ticks == 30)
-            {
-                pInteractable->ticks = 0;
-                pInteractable->gfxPhase = (pInteractable->gfxPhase + 1) % 2;
-            }
-        break;
-        case IT_MusicBox:
-            if( g_Progress.musicBoxState == 1 && pInteractable->ticks == 30)
-            {
-                pInteractable->ticks = 0;
-                pInteractable->gfxPhase = (pInteractable->gfxPhase + 1) % 2;
-            }
-        break;
+        pInteractable->ticks = 0;
+        pInteractable->gfxPhase = (pInteractable->gfxPhase + 1) % 2;
     }
 }
 
@@ -216,65 +198,42 @@ void on_dialog_confirm()
     }
 }
 
+//  Where each interactable's sprite is on SPRITE_NPCs, in 16px tiles
+struct InteractableSprite
+{
+    u32 tileX;
+    u32 tileY;
+};
+
+static const struct InteractableSprite s_interactableSprites[] =
+{
+    [IT_None]         = {0, 0},
+    [IT_StartTestNPC] = {0, 4},
+    [IT_AnotherNPC]   = {0, 14},
+    [IT_MusicBox]     = {0, 7},
+    [IT_RA_NPC01]     = {1, 0},
+    [IT_RA_NPC02]     = {2, 0},
+    [IT_RA_NPC03]     = {3, 0},
+    [IT_RA_NPC04]     = {0, 1},
+};
+_Static_assert(sizeof(s_interactableSprites) / sizeof(s_interactableSprites[0]) == IT_RA_NPC04 + 1,
+               "s_interactableSprites needs an entry for every InteractableType");
+
 void draw_interactables()
 {
+    *DRAW_COLORS = 0x0421;
     for (int i = 0; i < NUM_INTERACTABLES; ++i)
     {
-        // tracef("draw_interactables %d (%d)", i, g_Interactables[i].type);
-        switch (g_Interactables[i].type)
+        const struct Interactable* pInteractable = &g_Interactables[i];
+        if (pInteractable->type == IT_None)
         {
-        case IT_None:
-            break;
-        case IT_StartTestNPC:
-        {
-            *DRAW_COLORS = 0x0421;
-            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
-            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, 0, TILESIZE * 4, SPRITE_NPCsWidth, f);
-            break;
+            continue;
         }
-        case IT_AnotherNPC:
-        {
-            *DRAW_COLORS = 0x0421;
-            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
-            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, 0, TILESIZE * 14, SPRITE_NPCsWidth, f);
-            break;
-        }
-        case IT_MusicBox:
-        {
-            *DRAW_COLORS = 0x0421;
-            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
-            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 0, TILESIZE * 7, SPRITE_NPCsWidth, f);
-            break;
-        }
-        case IT_RA_NPC01:
-        {
-            *DRAW_COLORS = 0x0421;
-            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
-            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 1, TILESIZE * 0, SPRITE_NPCsWidth, f);
-            break;
-        }
-        case IT_RA_NPC02:
-        {
-            *DRAW_COLORS = 0x0421;
-            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
-            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 2, TILESIZE * 0, SPRITE_NPCsWidth, f);
-            break;
-        }
-        case IT_RA_NPC03:
-        {
-            *DRAW_COLORS = 0x0421;
-            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
-            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 3, TILESIZE * 0, SPRITE_NPCsWidth, f);
-            break;
-        }
-        case IT_RA_NPC04:
-        {
-            *DRAW_COLORS = 0x0421;
-            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
-            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 0, TILESIZE * 1, SPRITE_NPCsWidth, f);
-            break;
-        }
-        }
+
+        const struct InteractableSprite* pSprite = &s_interactableSprites[pInteractable->type];
+        u32 f = SPRITE_NPCsFlags | ((pInteractable->gfxPhase == 0) ? 0 : BLIT_FLIP_X);
+        blitSub(SPRITE_NPCs, pInteractable->xPos * TILESIZE, pInteractable->yPos * TILESIZE, TILESIZE, TILESIZE,
+                TILESIZE * pSprite->tileX, TILESIZE * pSprite->tileY, SPRITE_NPCsWidth, f);
     }
 }
 

@@ -47,25 +47,25 @@ void get_tile_infront_of_player(u8* xTileOut, u8* yTileOut)
     get_tile_from_point(g_rcPlayer.x + HALFTILE, g_rcPlayer.y + HALFTILE, xTileOut, yTileOut);
     switch (g_currentFacing)
     {
-        case Up:
+        case DIR_Up:
             if ((*yTileOut) > 0)
             {
                 (*yTileOut)--;
             }
             return;
-        case Down:
+        case DIR_Down:
             if ((*yTileOut) < NUM_TILES_HEIGHT)
             {
                 (*yTileOut)++;
             }
             return;
-        case Left:
+        case DIR_Left:
             if ((*xTileOut) > 0)
             {
                 (*xTileOut)--;
             }
             return;
-        case Right:
+        case DIR_Right:
             if ((*xTileOut) < NUM_TILES_WIDTH)
             {
                 (*xTileOut)++;

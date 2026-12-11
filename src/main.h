@@ -4,17 +4,17 @@
 
 enum Direction
 {
-    Left,
-    Right,
-    Up,
-    Down,
+    DIR_Left,
+    DIR_Right,
+    DIR_Up,
+    DIR_Down,
 };
 
 enum GameState
 {
-    INGAME,
-    PAUSE,
-    GAMEOVER
+    GS_InGame,
+    GS_Paused,
+    GS_GameOver
 };
 
 extern u32 g_uTicks;

@@ -92,7 +92,7 @@ void tick_octorok(struct Enemy* pOcto)
             //pOcto->flags = 3;
             pOcto->ticksToNextPhase = rand_range(10, 30);
             pOcto->logicPhase = OL_Wandering;
-            tracef("ET_Octorok newphase: %d", pOcto->flags);
+            //tracef("ET_Octorok newphase: %d", pOcto->flags);
         }
         else if (pOcto->logicPhase == OL_Wandering)
         {

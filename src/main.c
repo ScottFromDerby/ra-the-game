@@ -21,7 +21,7 @@
 
 u32 g_uTicks = 0;
 
-enum GameState g_gameState = INGAME;
+enum GameState g_gameState = GS_InGame;
 
 void start()
 {
@@ -48,7 +48,7 @@ void start()
 static void handle_system_input()
 {
     static int resetCount = 0;
-    if (g_gameState == INGAME && !g_bShowingDialogBG && !is_fading())
+    if (g_gameState == GS_InGame && !g_bShowingDialogBG && !is_fading())
     {
         if (button_held(BUTTON_1) && button_held(BUTTON_2) && button_held(BUTTON_UP) && button_held(BUTTON_LEFT))
         {
@@ -76,7 +76,7 @@ static void handle_system_input()
 //  Otherwise, walk.
 static void handle_player_input()
 {
-    if (g_gameState != INGAME || g_transitionFramesLeft > 0 || is_fading())
+    if (g_gameState != GS_InGame || g_transitionFramesLeft > 0 || is_fading())
     {
         return;
     }
@@ -124,7 +124,8 @@ static void handle_player_input()
     else
     {
         process_player_movement();
-        //  Debug go faster
+#ifdef DEBUG
+        //  Debug: hold B to move 5x faster
         if (button_held(BUTTON_2))
         {
             process_player_movement();
@@ -132,6 +133,7 @@ static void handle_player_input()
             process_player_movement();
             process_player_movement();
         }
+#endif
     }
 }
 
@@ -140,7 +142,7 @@ static void tick_game()
 {
     handle_system_input();
 
-    if (g_gameState == INGAME)
+    if (g_gameState == GS_InGame)
     {
         if (g_damageFramesLeft > 0)
         {
@@ -158,7 +160,7 @@ static void tick_game()
     tick_sfx();
 
     //  The world is frozen while the pause menu is open
-    if (g_gameState == INGAME)
+    if (g_gameState == GS_InGame)
     {
         //  Scenery keeps animating behind a dialog box...
         update_room();

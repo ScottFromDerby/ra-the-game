@@ -15,49 +15,50 @@ static int g_pauseCursorIndexY = 0;
 
 enum PauseState
 {
-    Off,
-    Entering,
-    Visible,
-    Leaving,
+    PM_Off,
+    PM_Entering,
+    PM_Visible,
+    PM_Leaving,
 };
 static enum PauseState g_pauseState;
 static int g_pauseStateFramesLeft = 0;
 
 void toggle_pause()
 {
-    if (g_pauseState == Off)
+    if (g_pauseState == PM_Off)
     {
-        g_pauseState = Entering;
+        g_pauseState = PM_Entering;
         g_pauseStateFramesLeft = SCREEN_HEIGHT;
-        g_gameState = PAUSE;
+        g_gameState = GS_Paused;
     }
-    else if (g_pauseState == Visible)
+    else if (g_pauseState == PM_Visible)
     {
-        g_pauseState = Leaving;
+        g_pauseState = PM_Leaving;
         g_pauseStateFramesLeft = SCREEN_HEIGHT;
     }
 }
 
 void tick_pause()
 {
-    if (g_pauseStateFramesLeft > 0 && ((g_pauseState == Entering) || (g_pauseState == Leaving)))
+    if (g_pauseStateFramesLeft > 0 && ((g_pauseState == PM_Entering) || (g_pauseState == PM_Leaving)))
     {
         g_pauseStateFramesLeft -= 8;
-        if (g_pauseStateFramesLeft == 0)
+        if (g_pauseStateFramesLeft <= 0)    //  <= so a step size that doesn't divide the screen height can't overshoot forever
         {
-            if (g_pauseState == Entering)
+            g_pauseStateFramesLeft = 0;
+            if (g_pauseState == PM_Entering)
             {
-                g_pauseState = Visible;
+                g_pauseState = PM_Visible;
             }
-            if (g_pauseState == Leaving)
+            if (g_pauseState == PM_Leaving)
             {
-                g_pauseState = Off;
-                g_gameState = INGAME;
+                g_pauseState = PM_Off;
+                g_gameState = GS_InGame;
             }
         }
     }
 
-    if (g_pauseState == Visible)
+    if (g_pauseState == PM_Visible)
     {
         if (button_newly_pressed(BUTTON_DOWN))
         {
@@ -128,17 +129,17 @@ void tick_pause()
 
 void draw_pause()
 {
-    if (g_pauseState == Off)
+    if (g_pauseState == PM_Off)
     {
         return;
     }
 
     int yOffset = 0;
-    if (g_pauseState == Entering)
+    if (g_pauseState == PM_Entering)
     {
         yOffset = g_pauseStateFramesLeft;
     }
-    else if (g_pauseState == Leaving)
+    else if (g_pauseState == PM_Leaving)
     {
         yOffset = SCREEN_HEIGHT - g_pauseStateFramesLeft;
     }

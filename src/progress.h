@@ -11,11 +11,11 @@ enum
 
 enum InventoryItemType
 {
-    None,
-    Shield,
-    Sword,
-    Book,
-    Gameboy,
+    INV_None,
+    INV_Shield,
+    INV_Sword,
+    INV_Book,
+    INV_Gameboy,
 };
 
 struct PlayerProgress

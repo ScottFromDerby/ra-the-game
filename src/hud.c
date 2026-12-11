@@ -64,54 +64,22 @@ void draw_statusbar()
 
     char buffer[16];
 
-    // tostr(buffer, sizeof(*MainWorldMap.World[0]));
-    // gfx_drawstr(buffer, 64, 152, 0x21, false);
-
-    // tostr(buffer, g_rcPlayer.x);
-    // gfx_drawstr(buffer, 1, 152, 0x21, false);
-    // tostr(buffer, g_rcPlayer.y);
-    // gfx_drawstr(buffer, 14, 152, 0x21, false);
-
-    // tostr(buffer, g_currentWorldX);
-    // gfx_drawstr(buffer, 27, 152, 0x31, false);
-    // tostr(buffer, g_currentWorldY);
-    // gfx_drawstr(buffer, 41, 152, 0x31, false);
-
-    // tostr(buffer, (int)g_gameState);
-    // gfx_drawstr(buffer, 57, 152, 0x31, false);
-
-    // tostr(buffer, (int)g_pauseState);
-    // gfx_drawstr(buffer, 67, 152, 0x31, false);
-
-    // tostr(buffer, (int)g_pauseStateFramesLeft);
-    // gfx_drawstr(buffer, 77, 152, 0x31, false);
-
-    // tostr(buffer, (int)g_gamepad);
-    // gfx_drawstr(buffer, 87, 152, 0x31, false);
-
-    // tostr(buffer, (int)g_swordSwingState);
-    // gfx_drawstr(buffer, 87, 152, 0x31, false);
-
-    // tostr(buffer, sizeof(DLG_IDLOOKUP));
-    // gfx_drawstr(buffer, 87, 152, 0x31, false);
-
     //  Inventory
     //  No transparency
     *DRAW_COLORS = 0x4321;
 
-    blitHalfTile_SPRITE_Hud(12, 18, 0, 4, 0);
-    blitHalfTile_SPRITE_Hud(12, 19, 0, 4, BLIT_FLIP_Y);
-    blitHalfTile_SPRITE_Hud(13, 18, 0, 5, BLIT_ROTATE | BLIT_FLIP_X);
-    blitHalfTile_SPRITE_Hud(13, 19, 0, 5, BLIT_ROTATE);
-    blitHalfTile_SPRITE_Hud(14, 18, 0, 4, BLIT_FLIP_X);
-    blitHalfTile_SPRITE_Hud(14, 19, 0, 4, BLIT_FLIP_X | BLIT_FLIP_Y);
-
-    blitHalfTile_SPRITE_Hud(16, 18, 0, 4, 0);
-    blitHalfTile_SPRITE_Hud(16, 19, 0, 4, BLIT_FLIP_Y);
-    blitHalfTile_SPRITE_Hud(17, 18, 0, 5, BLIT_ROTATE | BLIT_FLIP_X);
-    blitHalfTile_SPRITE_Hud(17, 19, 0, 5, BLIT_ROTATE);
-    blitHalfTile_SPRITE_Hud(18, 18, 0, 4, BLIT_FLIP_X);
-    blitHalfTile_SPRITE_Hud(18, 19, 0, 4, BLIT_FLIP_X | BLIT_FLIP_Y);
+    //  Two item boxes (passive at x=12, active at x=16), each 3x2 half-tiles
+    const int itemBoxX[2] = {12, 16};
+    for (int box = 0; box < 2; ++box)
+    {
+        int x = itemBoxX[box];
+        blitHalfTile_SPRITE_Hud(x, 18, 0, 4, 0);
+        blitHalfTile_SPRITE_Hud(x, 19, 0, 4, BLIT_FLIP_Y);
+        blitHalfTile_SPRITE_Hud(x + 1, 18, 0, 5, BLIT_ROTATE | BLIT_FLIP_X);
+        blitHalfTile_SPRITE_Hud(x + 1, 19, 0, 5, BLIT_ROTATE);
+        blitHalfTile_SPRITE_Hud(x + 2, 18, 0, 4, BLIT_FLIP_X);
+        blitHalfTile_SPRITE_Hud(x + 2, 19, 0, 4, BLIT_FLIP_X | BLIT_FLIP_Y);
+    }
 
     //  Inventory Item
     //  Active:
@@ -130,61 +98,21 @@ void draw_statusbar()
 
     *DRAW_COLORS = 0x4320; //  0x4320 = White = transparent
 
-    //  Hearts
-    const int HEART_E = 1; //  Empty
-    const int HEART_H = 2; //  Half
-    const int HEART_F = 3; //  Full
-    int numHeartsReq = 2;
-
-    u32 tileX = 0;
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 2, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 3, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 4, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 5, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 6, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 7, HALFTILE * 18 + 0, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 2, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 3, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 4, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 5, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 6, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
-    tileX = g_playerNumHalfHearts >= (numHeartsReq) ? HEART_F : g_playerNumHalfHearts >= (numHeartsReq - 1) ? HEART_H
-                                                                                                            : HEART_E;
-    numHeartsReq += 2;
-    blitSub(SPRITE_Hud, HALFTILE * 7, HALFTILE * 18 + 7, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
+    //  Hearts: up to 12, in two rows of 6. Each heart is two half-hearts.
+    const u32 HEART_E = 1; //  Empty
+    const u32 HEART_H = 2; //  Half
+    const u32 HEART_F = 3; //  Full
+    const int NUM_HEART_SLOTS = 12;
+    for (int i = 0; i < NUM_HEART_SLOTS; ++i)
+    {
+        int halvesForFull = (i + 1) * 2;
+        u32 tileX = (g_playerNumHalfHearts >= halvesForFull)       ? HEART_F
+                  : (g_playerNumHalfHearts >= halvesForFull - 1)   ? HEART_H
+                                                                   : HEART_E;
+        int x = HALFTILE * (2 + (i % 6));
+        int y = HALFTILE * 18 + ((i < 6) ? 0 : 7);
+        blitSub(SPRITE_Hud, x, y, HALFTILE, HALFTILE, HALFTILE * tileX, HALFTILE * 5, SPRITE_HudWidth, SPRITE_HudFlags);
+    }
 
     //  Currency
     blitSub(SPRITE_Hud, HALFTILE * 8 + 4, HALFTILE * 18 + 4, HALFTILE, HALFTILE, HALFTILE * 2, HALFTILE * 4, SPRITE_HudWidth, SPRITE_HudFlags);
@@ -193,7 +121,9 @@ void draw_statusbar()
     tostr(buffer, g_playerNumCoins);
     gfx_drawstr(buffer, HALFTILE * 10 + 4, HALFTILE * 18 + 5, 0x41, false);
 
-    //  Frames
+#ifdef DEBUG
+    //  Frame counter
     tostr(buffer, (int)g_uTicks % 60);
     gfx_drawstr(buffer, SCREEN_WIDTH + 1, 153, 0x21, true);
+#endif
 }
