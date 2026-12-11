@@ -1060,5 +1060,5 @@ struct ScreenMeta *get_screen(uint8_t x, uint8_t y)
 
 void copy_screen(struct ScreenMeta *pSrc, struct ScreenMeta *pDest)
 {
-    memcpy(pDest, pSrc, sizeof(struct ScreenMeta));
+    mem_copy(pDest, pSrc, sizeof(struct ScreenMeta));
 }

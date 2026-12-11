@@ -384,20 +384,20 @@ void tick_weapon()
                 get_tile_centerpoint(tileX, tileY, &startX, &startY);
                 startX += rand_range(-5, 5);
                 startY += rand_range(-5, 5);
-                int velX = (rand() % 2 == 0) ? rand_range(-4, -1) : rand_range(1, 4);
-                int velY = (rand() % 2 == 0) ? rand_range(-4, -1) : rand_range(1, 4);
+                int velX = (rand_u8() % 2 == 0) ? rand_range(-4, -1) : rand_range(1, 4);
+                int velY = (rand_u8() % 2 == 0) ? rand_range(-4, -1) : rand_range(1, 4);
                 add_vfx(VFX_LeafFoliage, startX, startY, velX, velY, 26, 0);
             }
 
             //  Maybe popup collectable
-            if (rand() % 8 == 0)
+            if (rand_u8() % 8 == 0)
             {
                 int centerX;
                 int centerY;
                 get_tile_centerpoint(tileX, tileY, &centerX, &centerY);
                 add_collectable(COLL_Heart, centerX, centerY, 600);
             }
-            else if (rand() % 8 == 0)
+            else if (rand_u8() % 8 == 0)
             {
                 int centerX;
                 int centerY;

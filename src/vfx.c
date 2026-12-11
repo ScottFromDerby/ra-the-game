@@ -27,7 +27,7 @@ void add_vfx(enum VFXType type, int x, int y, int xVel, int yVel, int ticks, u32
             g_vfx[i].yVel = yVel;
             g_vfx[i].ticksLeft = ticks;
             g_vfx[i].flags = flags;
-            g_vfx[i].rng = (u8)rand() + 1;
+            g_vfx[i].rng = (u8)rand_u8() + 1;
             break;
         }
     }

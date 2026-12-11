@@ -66,7 +66,7 @@ bool do_dirty_splash_screen()
         // tracef("%d %d", (u32)pct, PALETTE[0]);
 
         *DRAW_COLORS = 0x4321;
-        memset(FRAMEBUFFER, 0 | (0 << 2) | (0 << 4) | (0 << 6), 160 * 160 / 4);
+        mem_set(FRAMEBUFFER, 0 | (0 << 2) | (0 << 4) | (0 << 6), 160 * 160 / 4);
 
         int yOffset = clamp((TotalDuration - g_splashFramesLeft) / 2, 0, 32) * 2;
 

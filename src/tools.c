@@ -41,3 +41,16 @@ char* tostrdirty(int value)
 	tostr(buffer, value);
 	return buffer;
 }
+
+static u32 s_randState = 777;
+
+u8 rand_u8()
+{
+    s_randState = s_randState * 1664525 + 1013904223;
+    return (u8)(s_randState >> 24);
+}
+
+int rand_range(int lower, int upper)
+{
+    return (((int)rand_u8() % (upper - lower)) + lower);
+}
