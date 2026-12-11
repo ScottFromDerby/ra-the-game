@@ -1,6 +1,7 @@
 #include "player.h"
 #include "collectable.h"
 #include "main.h"
+#include "room.h"
 #include "enemy.h"
 #include "mapdata.h"
 #include "rendering.h"

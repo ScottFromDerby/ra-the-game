@@ -1,6 +1,7 @@
 #include "wasm4.h"
 #include "pause.h"
 #include "main.h"
+#include "room.h"
 
 #include "gfx.h"
 #include "input.h"

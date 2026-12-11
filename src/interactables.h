@@ -46,6 +46,8 @@ void add_interactable(enum InteractableType type, u8 xPos, u8 yPos, u8 interacta
 
 void tick_interactables();
 
+void draw_interactables();
+
 void on_interact(struct Interactable* pInteractedWith);
 
 void on_dialog_confirm();

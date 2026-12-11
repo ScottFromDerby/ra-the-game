@@ -4,6 +4,7 @@
 #include "progress.h"
 #include "dialog.h"
 #include "dialog_data.h"
+#include "gfx_npcs.h"
 
 struct Interactable g_Interactables[NUM_INTERACTABLES];
 
@@ -212,5 +213,67 @@ void on_dialog_confirm()
     if (g_currentInteractable != 0)
     {
         on_interact(g_currentInteractable);
+    }
+}
+
+void draw_interactables()
+{
+    for (int i = 0; i < NUM_INTERACTABLES; ++i)
+    {
+        // tracef("draw_interactables %d (%d)", i, g_Interactables[i].type);
+        switch (g_Interactables[i].type)
+        {
+        case IT_None:
+            break;
+        case IT_StartTestNPC:
+        {
+            *DRAW_COLORS = 0x0421;
+            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
+            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, 0, TILESIZE * 4, SPRITE_NPCsWidth, f);
+            break;
+        }
+        case IT_AnotherNPC:
+        {
+            *DRAW_COLORS = 0x0421;
+            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
+            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, 0, TILESIZE * 14, SPRITE_NPCsWidth, f);
+            break;
+        }
+        case IT_MusicBox:
+        {
+            *DRAW_COLORS = 0x0421;
+            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
+            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 0, TILESIZE * 7, SPRITE_NPCsWidth, f);
+            break;
+        }
+        case IT_RA_NPC01:
+        {
+            *DRAW_COLORS = 0x0421;
+            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
+            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 1, TILESIZE * 0, SPRITE_NPCsWidth, f);
+            break;
+        }
+        case IT_RA_NPC02:
+        {
+            *DRAW_COLORS = 0x0421;
+            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
+            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 2, TILESIZE * 0, SPRITE_NPCsWidth, f);
+            break;
+        }
+        case IT_RA_NPC03:
+        {
+            *DRAW_COLORS = 0x0421;
+            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
+            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 3, TILESIZE * 0, SPRITE_NPCsWidth, f);
+            break;
+        }
+        case IT_RA_NPC04:
+        {
+            *DRAW_COLORS = 0x0421;
+            u32 f = SPRITE_NPCsFlags | ((g_Interactables[i].gfxPhase == 0) ? 0 : BLIT_FLIP_X);
+            blitSub(SPRITE_NPCs, g_Interactables[i].xPos * TILESIZE, g_Interactables[i].yPos * TILESIZE, TILESIZE, TILESIZE, TILESIZE * 0, TILESIZE * 1, SPRITE_NPCsWidth, f);
+            break;
+        }
+        }
     }
 }

@@ -1,5 +1,6 @@
 #include "progress.h"
 #include "main.h"
+#include "room.h"
 #include "player.h"
 #include "doors.h"
 
