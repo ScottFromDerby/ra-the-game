@@ -41,9 +41,6 @@ void start()
     clear_screen();
     reset_doors();
 
-    //  Saveload progress? TBD
-    init_progress();
-
     load_game();
 }
 

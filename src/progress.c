@@ -1,59 +1,81 @@
 #include "progress.h"
 #include "main.h"
-#include "room.h"
 #include "player.h"
 #include "doors.h"
+#include "room.h"
 
 struct PlayerProgress g_Progress;
 
-void init_progress()
+enum
 {
-    g_Progress.bHasVisitedOtherScreens = false;
-    g_Progress.musicBoxState = 0;
+    SAVE_MAGIC = 0x31474152,    //  "RAG1" in little-endian bytes
+    SAVE_VERSION = 1,           //  Bump whenever struct SaveData changes; older saves are then ignored
+};
+
+//  Everything a brand-new game starts with. All other fields (inventory,
+//  visited screens, music box...) start at zero.
+static struct SaveData make_new_game()
+{
+    struct SaveData savefile = {0};
+    savefile.magic = SAVE_MAGIC;
+    savefile.version = SAVE_VERSION;
+    savefile.worldX = START_WORLD_X;
+    savefile.worldY = START_WORLD_Y;
+    savefile.playerX = 100;
+    savefile.playerY = 100;
+    savefile.coins = 69;
+    savefile.hearts = 12;
+    savefile.maxHearts = 24;
+    return savefile;
+}
+
+static bool is_valid_save(const struct SaveData* pSave, uint32_t bytesRead)
+{
+    return bytesRead == sizeof(*pSave) &&
+           pSave->magic == SAVE_MAGIC &&
+           pSave->version == SAVE_VERSION &&
+           pSave->worldX < WORLD_MAX_X &&
+           pSave->worldY < WORLD_MAX_Y;
+}
+
+//  Copies a save into the live game state and moves to its screen.
+static void apply_save(const struct SaveData* pSave)
+{
+    g_rcPlayer.x = pSave->playerX;
+    g_rcPlayer.y = pSave->playerY;
+    g_Progress = pSave->progress;
+    g_playerNumHalfHearts = pSave->hearts;
+    g_playerMaxNumHalfHearts = pSave->maxHearts;
+    g_playerNumCoins = pSave->coins;
+    set_screen(pSave->worldX, pSave->worldY, true);
 }
 
 void reset_game()
 {
-    struct SaveData savefile;
-    savefile.saveIsActive = 1;
-    savefile.playerX = 100;
-    savefile.playerY = 100;
-    savefile.worldX = 2;
-    savefile.worldY = 2;
-    savefile.coins = 69;
-    savefile.hearts = 12;
-    savefile.maxHearts = 24;
-    
-    for (int i = 0; i < WORLD_MAX_X * WORLD_MAX_Y; ++i)
-    {
-        savefile.progress.visited[i] = false;
-    }
+    struct SaveData savefile = make_new_game();
     diskw(&savefile, sizeof(savefile));
-
-    start();    //  Will then loadgame
+    //  The caller then restarts the game (start()), which loads this fresh save.
 }
 
 void load_game()
 {
-    struct SaveData savefile;
+    struct SaveData savefile = {0};
     uint32_t read = diskr(&savefile, sizeof(savefile));
-    tracef("loading save: %d: %d %d %d %d %d", read, savefile.saveIsActive, savefile.playerX, savefile.playerY, savefile.worldX, savefile.worldY);
-    if (savefile.saveIsActive)
+
+    if (!is_valid_save(&savefile, read))
     {
-        g_rcPlayer.x = savefile.playerX;
-        g_rcPlayer.y = savefile.playerY;
-        g_Progress = savefile.progress;
-        g_playerNumHalfHearts = savefile.hearts;
-        g_playerMaxNumHalfHearts = savefile.maxHearts;
-        g_playerNumCoins = savefile.coins;
-        set_screen(savefile.worldX, savefile.worldY, true);
+        //  First run, or a save from an older version of the game
+        trace("No valid save found: starting a new game");
+        savefile = make_new_game();
     }
+
+    tracef("loading save: world %d,%d player %d,%d", savefile.worldX, savefile.worldY, savefile.playerX, savefile.playerY);
+    apply_save(&savefile);
 }
 
 void save_game()
 {
-    struct SaveData savefile;
-    savefile.saveIsActive = 1;
+    struct SaveData savefile = make_new_game();     //  Sets magic/version; everything else is overwritten below
     savefile.playerX = g_rcPlayer.x;
     savefile.playerY = g_rcPlayer.y;
     //  Indoors: save as standing outside the door instead (interiors aren't saved)

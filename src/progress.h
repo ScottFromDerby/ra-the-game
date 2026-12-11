@@ -27,11 +27,10 @@ struct PlayerProgress
     bool visited[WORLD_MAX_X*WORLD_MAX_Y];
 };
 
-void init_progress();
-
 struct SaveData
 {
-    u8 saveIsActive;
+    u32 magic;          //  SAVE_MAGIC (see progress.c); anything else means "no save"
+    u16 version;        //  SAVE_VERSION when written
     u8 worldX;
     u8 worldY;
     int playerX;
@@ -44,8 +43,13 @@ struct SaveData
     struct PlayerProgress progress;
 };
 
+_Static_assert(sizeof(struct SaveData) <= 1024, "WASM-4 save data is limited to 1024 bytes");
+
 extern struct PlayerProgress g_Progress;
 
+//  Overwrites the save with a brand-new game. Call start() afterwards to load it.
 void reset_game();
+
+//  Loads the save, or starts a new game if there is no valid one.
 void load_game();
 void save_game();
