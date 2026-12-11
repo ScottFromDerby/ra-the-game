@@ -197,7 +197,7 @@ static void draw_game()
 
 void update()
 {
-    if (do_dirty_splash_screen())
+    if (do_splash_screen())
     {
         return;
     }
