@@ -20,7 +20,7 @@ void clear_interactables()
 
 void add_interactable(enum InteractableType type, u8 xPos, u8 yPos, u8 interactableFlags)
 {
-    tracef("add_interactable: %d %d %d %d", type, xPos, yPos, interactableFlags);
+    //tracef("add_interactable: %d %d %d %d", type, xPos, yPos, interactableFlags);
     for (int i = 0; i < NUM_INTERACTABLES; ++i)
     {
         if (g_Interactables[i].type == IT_None)

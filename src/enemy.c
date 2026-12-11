@@ -58,7 +58,7 @@ void do_kill_enemy(struct Enemy* pEnemy)
 
 void player_cause_damage_to(struct Rect* rc)
 {
-    trace("player_cause_damage_to");
+    //trace("player_cause_damage_to");
     for (int i = 0; i < MAX_NUM_ENEMIES; ++i)
     {
         if (g_Enemies[i].health <= 0)

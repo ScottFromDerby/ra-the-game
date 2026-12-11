@@ -15,7 +15,7 @@ void clear_vfx()
 
 void add_vfx(enum VFXType type, int x, int y, int xVel, int yVel, int ticks, u32 flags)
 {
-    tracef("add_vfx %d %d %d %d %d %d %d", type, x, y, xVel, yVel, ticks, flags);
+    //tracef("add_vfx %d %d %d %d %d %d %d", type, x, y, xVel, yVel, ticks, flags);
     for (int i = 0; i < MAX_VFX_SPRITES; ++i)
     {
         if (g_vfx[i].ticksLeft == 0)

@@ -366,7 +366,7 @@ void tick_weapon()
 
         MetaTile tile = get_meta_tile(tileX, tileY);
         
-        tracef("swing forwards, tile is %d", (int)tile);
+        //tracef("swing forwards, tile is %d", (int)tile);
         
         if (tile == TGrs)
         {

@@ -18,7 +18,7 @@ void clear_collectables()
 
 void add_collectable(enum CollectableType type, int x, int y, int ticks)
 {
-    tracef("add_collectable %d %d %d %d", type, x, y, ticks);
+    //tracef("add_collectable %d %d %d %d", type, x, y, ticks);
     for (int i = 0; i < MAX_COLLECTABLES; ++i)
     {
         if (g_collectables[i].ticksLeft == 0)
@@ -41,7 +41,7 @@ void tick_collectables()
     {
         if (g_collectables[i].ticksLeft > 0)
         {
-            tracef("tick_collectables %d %d", i, g_collectables[i].ticksLeft);
+            //tracef("tick_collectables %d %d", i, g_collectables[i].ticksLeft);
             const int COLLISION_HALF = TILESIZE / 2;   //
             g_collectables[i].ticksLeft--;
 
@@ -50,7 +50,7 @@ void tick_collectables()
             if ((pt.x > g_collectables[i].xPos - COLLISION_HALF) && (pt.x < g_collectables[i].xPos + COLLISION_HALF) &&
                 (pt.y > g_collectables[i].yPos - COLLISION_HALF) && (pt.y < g_collectables[i].yPos + COLLISION_HALF))
             {
-                tracef("tick_collectables AWARD! %d", i);
+                //tracef("tick_collectables AWARD! %d", i);
                 //  Award
                 switch( g_collectables[i].type )
                 {
